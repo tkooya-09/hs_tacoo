@@ -227,6 +227,31 @@ body{background:#f2f8fc;color:var(--ink)}button{transition:box-shadow .16s,trans
 .treasures svg{display:block;margin:auto;width:clamp(29px,5vh,50px)}
 .treasures .found{background:#ccf5dc;border-color:#36a278}.treasures .found:before{content:'✓';color:#176539}
 @media(max-height:540px){.hunt{display:grid;grid-template-columns:95px 1fr;grid-template-rows:auto 1fr;padding:5px;gap:4px}.hunt .topbar{grid-column:1/3;padding:3px}.hunt .tip{display:none}.treasures{flex-direction:column;gap:2px}.treasures>div{padding:0;display:flex;align-items:center;justify-content:center;gap:4px}.treasures svg{margin:0;width:26px}}
+.screen.hunt{max-width:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0;background:#edf5fb}
+.hunt .topbar{grid-area:1/1;min-width:0;display:flex;justify-content:center;flex-wrap:wrap;gap:5px;padding:5px;border:none;border-radius:0}
+.hunt .topbar button{padding:5px 9px;min-height:42px;min-width:44px;font-size:16px}
+.hunt .topbar .ttl{font-size:17px;flex:none}
+.hunt .art-host{grid-area:2/1;display:flex;align-items:flex-start;justify-content:flex-start;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none;min-width:0;min-height:0;height:100%;width:100%;padding:0}
+.hunt .art-host::-webkit-scrollbar{display:none}
+.hunt .art-box{margin:auto;flex:none;border:none;border-radius:0;box-shadow:none;touch-action:pan-x pan-y pinch-zoom}
+.hunt .art-box svg{touch-action:pan-x pan-y pinch-zoom}
+.hunt .treasures{grid-area:3/1;flex-direction:row;gap:4px;padding:5px 3px max(5px,env(safe-area-inset-bottom))}
+.hunt .treasures>div{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;font-size:14px;min-width:0;padding:2px;gap:0}
+.hunt .treasures svg{width:clamp(28px,5dvh,46px);margin:0}
+.hunt .treasures .found:before{position:absolute;top:0;left:2px}
+.hunt .tip{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.hunt #zoomPic{color:white;background:#2468ba;min-width:84px}
+@media(max-width:570px),(max-height:520px){.hunt .topbar .ttl{display:none}}
+@media(min-aspect-ratio: 1/1){
+.screen.hunt{grid-template-columns:clamp(120px,calc(100vw - 100dvh),200px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-left:env(safe-area-inset-left)}
+.hunt .art-host{grid-area:1/2/3/3}
+.hunt .topbar{grid-area:1/1;align-content:center;padding:4px;gap:4px}
+.hunt .topbar .ttl{order:-1;width:100%;text-align:center}
+.hunt .treasures{grid-area:2/1;flex-direction:column;align-items:stretch;min-height:0;padding:4px}
+.hunt .treasures>div{max-width:none;max-height:96px;min-height:0;flex-direction:row;gap:5px;font-size:16px}
+.hunt .treasures svg{width:clamp(22px,8dvh,54px);max-height:100%}
+}
+@media(min-aspect-ratio:1/1) and (max-height:450px){.hunt .topbar button{padding:3px 6px;min-height:36px}.hunt .treasures>div{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1039,7 +1064,7 @@ function hideIcon(k,x,y,size,angle=0){
 }
 function hideMenu(){
  document.body.classList.remove('adult');
- app.innerHTML='<div class="screen"><div class="topbar"><button class="rbtn small" id="hideExit">🏠 처음으로</button><div class="ttl">숨은그림찾기</div></div><div class="scroll"><p class="tip">그림 한 장에 보물 다섯 개가 숨어 있어요. 같은 모양을 찾아 눌러요!</p><div class="dgrid">'+hideMaps.map(({d,i})=>'<button class="dcard" data-map="'+i+'">'+artSVG(d.svg,true)+'<span class="dname">'+(P.stickers.includes('hide_'+i)?'⭐ ':d.icon+' ')+d.name+'</span></button>').join('')+'</div></div></div>';
+ app.innerHTML='<div class="screen"><div class="topbar"><button class="rbtn small" id="hideExit">🏠 처음으로</button><div class="ttl">숨은그림찾기</div></div><div class="scroll"><p class="tip">보물 다섯 개를 찾아요! 🔍 버튼으로 그림을 키우고 손가락으로 밀어 보세요.</p><div class="dgrid">'+hideMaps.map(({d,i})=>'<button class="dcard" data-map="'+i+'">'+artSVG(d.svg,true)+'<span class="dname">'+(P.stickers.includes('hide_'+i)?'⭐ ':d.icon+' ')+d.name+'</span></button>').join('')+'</div></div></div>';
  app.querySelector('#hideExit').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);go(showHome)};
  app.querySelectorAll('[data-map]').forEach(b=>b.onclick=()=>go(hidePlay,+b.dataset.map));
 }
@@ -1047,9 +1072,31 @@ function hidePlay(i){
  const {d,points}=hideMaps[i],found=new Set(),keys=numShuffle([...hideNames.keys()].filter(k=>!([[2],[4],[0,1],[2],[1,3],[0,1],[1],[1],[2,4],[2,4]][i].includes(k)))).slice(0,5);
  const targets=points.map(([x,y],j)=>hideIcon(keys[j],x,y,i<4?.85:.71,(j-2)*12)).join('');
  let hints=3;
- app.innerHTML='<div class="screen hunt"><div class="topbar"><button id="maps" class="rbtn small">‹ 목록</button><div class="ttl">'+d.name+'</div><button class="rbtn small" id="spotHint">💡 3</button></div><div class="treasures">'+numShuffle([0,1,2,3,4]).map(j=>'<div id="gem'+j+'"><svg viewBox="-25 -25 50 50">'+hideIcon(keys[j],0,0,1)+'</svg>'+hideNames[keys[j]]+'</div>').join('')+'</div><div class="art-host"><div class="art-box">'+artSVG(d.svg+targets,true)+'</div></div><div class="tip" role="status">같은 모양을 찾아 콕! · 0 / 5</div></div>';
+ app.innerHTML='<div class="screen hunt"><div class="topbar"><button id="maps" class="rbtn small">‹ 목록</button><div class="ttl">'+d.name+'</div><button class="rbtn small" id="spotHint">💡 3</button><button class="rbtn small" id="zoomPic">🔍 2배</button></div><div class="treasures">'+numShuffle([0,1,2,3,4]).map(j=>'<div id="gem'+j+'"><svg viewBox="-25 -25 50 50">'+hideIcon(keys[j],0,0,1)+'</svg>'+hideNames[keys[j]]+'</div>').join('')+'</div><div class="art-host"><div class="art-box">'+artSVG(d.svg+targets,true)+'</div></div><div class="tip" role="status">같은 모양을 찾아 콕! · 0 / 5</div></div>';
  const get=s=>app.querySelector(s),svg=get('.art-box svg'),hint=get('#spotHint');
- fitBoxes([[get('.art-host'),get('.art-box')]]);
+ const host=get('.art-host'),box=get('.art-box'),zoomButton=get('#zoomPic');
+ let zoom=1;
+ function sizePicture(cx=.5,cy=.5){
+  const w=host.clientWidth,h=host.clientHeight;
+  if(!w||!h)return;
+  const side=Math.floor(Math.min(w,h)*zoom);
+  box.style.width=box.style.height=side+'px';
+  host.scrollLeft=cx*side-w/2;host.scrollTop=cy*side-h/2;
+  zoomButton.textContent=zoom===1?'🔍 2배':zoom===2?'🔍 3배':'↙ 전체';
+ }
+ function centerOn(j){
+  const [x,y]=points[j];
+  sizePicture(x/400,y/400);
+ }
+ zoomButton.onclick=()=>{
+  const r=box.getBoundingClientRect(),v=host.getBoundingClientRect();
+  zoom=zoom===3?1:zoom+1;
+  sizePicture((v.left+v.width/2-r.left)/r.width,(v.top+v.height/2-r.top)/r.height);
+  get('.tip').textContent=zoom===1?'전체 그림':'확대된 그림을 손가락으로 움직여요';
+ };
+ const observer=new ResizeObserver(()=>sizePicture());
+ observer.observe(host);sizePicture();cleanup=()=>observer.disconnect();
+
  get('#maps').onclick=()=>go(hideMenu);
  function circle(j,temporary){
   const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -1058,7 +1105,7 @@ function hidePlay(i){
  }
  hint.onclick=()=>{
   const j=points.findIndex((p,n)=>!found.has(n));if(j<0||!hints)return;
-  circle(j,true);hint.textContent='💡 '+(--hints);hint.disabled=!hints;
+  if(zoom>1)centerOn(j);circle(j,true);hint.textContent='💡 '+(--hints);hint.disabled=!hints;
  };
  svg.addEventListener('click',e=>{
   const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width,y=(e.clientY-r.top)*400/r.height;

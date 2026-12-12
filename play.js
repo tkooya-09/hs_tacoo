@@ -32,18 +32,28 @@ function render(){
  clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  id=/^#(\d|1\d|2[6-9]|3[0-5])$/.test(location.hash)?Number(location.hash.slice(1)):-1
- root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">⌂ 작업실</a>':'<button onclick="home()">‹ 동산</button>'}<h1>${id<0?'시아의 어린이 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
+ root.className=id>=0?'inside':list?'gallery':'island'
+ root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">🏠</a>':'<button onclick="home()">‹ 동산</button>'}<h1>${id<0?'<b>시아</b>의 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
  if(id>=0){
  root.insertAdjacentHTML('beforeend','<section id="play"><h2 aria-live="polite" id="say"></h2><div id="game"></div><div class="row"><button onclick="render()">↻ 다시 하기</button><button onclick="list=true;home()">전체 놀이</button></div></section>')
  games[id]();return}
  let nav=document.createElement('nav');root.append(nav)
- zoneNames.forEach((n,i)=>nav.append(button(n,()=>{zone=i;set('zone36',i);list=false;render()},!list&&zone===i?'on':'')))
- nav.append(button(hard?'도전 중':'쉬움',()=>{hard=!hard;set('challenge',hard);tone();render()},hard?'hot':''))
- if(list){root.insertAdjacentHTML('beforeend','<section id="all"></section>');names.forEach((n,i)=>$('#all').append(button((i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡',...extraIcons][i-20]+'</div>')+n+(wallet().won[i]?' 🏅':''),()=>start(i))))}
- else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 톡 눌러 걷고 건물을 눌러 놀아요</div></section>');let n=serial;import('./map.js?v=36').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()">${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">🎁 선물 · 상점</button><button onclick="start(3)">🦕 내 공룡</button></div>`)
+ const tags=['🦕','🎨','🧩','🎈','🌟','🎡','🚀'];zoneNames.forEach((n,i)=>nav.append(button('<span aria-hidden="true">'+tags[i]+'</span>'+n,()=>{zone=i;set('zone36',i);list=false;render()},!list&&zone===i?'on':'')))
+ nav.append(button('<span>⚡</span>'+(hard?'도전':'쉬움'),()=>{hard=!hard;set('challenge',hard);tone();render()},hard?'hot':''))
+ if(list){
+ let w=wallet(),count=names.filter((_,i)=>w.won[i]).length
+ root.insertAdjacentHTML('beforeend',`<section id="all"><div class="summary">🏅 완료 ${count} / 36 <progress value="${count}" max="36"></progress><button onclick="list=false;render()">3D 동산</button></div></section>`)
+ zones.forEach((ids,k)=>{
+ let group=document.createElement('section');group.className='collection'
+ group.innerHTML=`<h2>${tags[k]} ${zoneNames[k]}<small>${ids.filter(i=>w.won[i]).length} / ${ids.length}</small></h2><div class="shelf"></div>`
+ for(let i of ids){let pic=i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡',...extraIcons][i-20]+'</div>'
+ group.lastChild.append(button(pic+names[i]+(w.won[i]?'<b aria-label="완료">🏅</b>':''),()=>start(i),w.won[i]?'won':''))}
+ $('#all').append(group)})
+ }
+ else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button></div>`)
 }
-function panel(s,html=''){let g=$('#game');spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
+function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
 let spokenHint=''
 function win(extra=''){if(busy)return;busy=true;reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
@@ -72,7 +82,7 @@ function dino(){
  function draw(){
  let g
  if(d.egg===null){
- g=panel('키우고 싶은 공룡알을 골라요','<p>어른 공룡이 되면 도감에 쏙!</p>')
+ g=panel('키우고 싶은 공룡알을 골라요','<div class="nursery">'+art(21,78)+art(20,105)+art(22,78)+'</div><p>어른 공룡이 되면 도감에 쏙!</p>')
  let eggs=types.map((_,t)=>seq(10).map(n=>n*3+t).find(k=>!d.book.includes(k))??t)
  row(g,eggs.map(k=>`<div style="filter:hue-rotate(${k*75}deg);font-size:54px">🥚</div><small>${label(k)}</small>`),i=>{Object.assign(d,{egg:eggs[i],xp:0,stats:[35,65,85],warm:0});save();draw()},'')
  }else{
@@ -93,8 +103,32 @@ function decorate(){
  let cv=g.querySelector('canvas'),c=cv.getContext('2d')
  function draw(){c.fillStyle=room?'#ffe6dc':'#ffe4f4';c.fillRect(0,0,660,450);c.fillStyle=room?'#e6bb94':'#fff6dd';c.fillRect(0,326,660,124)
  function emoji(s,x,y,size){c.textAlign='center';c.font=size+'px system-ui';c.fillText(s,x,y)}
- if(cake){for(let j=0;j<3;j++){c.fillStyle=['#f196ab','#fff','#f8c076'][j];c.beginPath();c.roundRect(91+j*40,295-j*78,478-j*80,92,23);c.fill()} }
- else if(!room){emoji('👧',330,191,146);emoji('👠',330,407,72)}
+ function box(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+ function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
+ if(room){
+ for(let x=0;x<660;x+=44)box(x,0,21,326,0,'#ffefd9')
+ box(0,310,660,18,0,'#fffaf3')
+ for(let y=331;y<450;y+=38)box(0,y,660,3,0,'#dca680')
+ oval(323,385,284,48,'#83ceb6');oval(323,385,266,39,'#bdf4e0')
+ box(39,37,145,177,19,'white');box(49,47,125,157,12,'#96dffd')
+ oval(132,88,21,21,'#fff9a1');oval(83,146,29,13,'white');oval(94,134,17,13,'white')
+ box(107,42,9,169,0,'white');box(47,117,130,9,0,'white')
+ box(457,182,174,14,7,'#b77c54');emoji('📚',582,181,55);emoji('🌵',501,180,61)
+ box(236,17,185,151,9,'#d99473');box(245,26,167,133,4,'#fffdf2')
+ }else{
+ for(let i=0;i<14;i++){let x=i*52;oval(x,10,30,41,i%2?'#fd9db8':'#fff8e1')}
+ for(let x of [66,586]){emoji('✨',x,107,55);emoji('✨',x+12,238,37)}
+ oval(330,383,275,43,'#f3b5ad')
+ }
+ if(cake){oval(330,376,270,42,'#b0e8f4');oval(330,369,266,35,'#fff')
+ for(let j=0;j<3;j++){let x=91+j*40,y=295-j*78,w=478-j*80
+ box(x,y,w,85,21,['#f291ac','#ffe0a3','#f8a0bc'][j])
+ box(x,y+42,w,10,4,'#ffefd6')
+ box(x-4,y-6,w+8,28,14,'#fffdf5')
+ for(let k=0;k<12;k++){oval(x+(k+.5)*w/12,y+16,w/24,15+(k%3)*4,'#fffdf5');oval(x+(k+.5)*w/12,y+2,5,5,['#fc6e90','#82cdb2','#f7be46'][k%3])}
+ }}
+ 
+ else if(!room){box(290,285,27,94,13,'#ffc996');box(345,285,27,94,13,'#ffc996');oval(302,387,28,16,'#e34587');oval(357,387,28,16,'#e34587');box(275,185,110,116,26,'#baa2fb');oval(247,237,20,20,'#ffd4aa');oval(413,237,20,20,'#ffd4aa');emoji('👧',330,191,146)}
  let pos=cake?[[205,225,84],[443,302,83],[330,132,110]]:room?[[260,385,223],[516,374,119],[329,150,135]]:[[330,104,111],[330,352,191],[474,277,100]]
  values.forEach((v,i)=>emoji(v,...pos[i]));set('design'+id,values)}
  draw()
@@ -174,7 +208,7 @@ function ride(){
  if(i===2){stop=!stop;b.textContent=stop?'계속 타기':'잠깐 멈춤';prize.hidden=stop}
  else{rate=i?1.45:.65;controls.children[0].classList.toggle('on',!i);controls.children[1].classList.toggle('on',!!i)}},'')
  controls.children[+hard].className='on'
- import('./map.js?v=36').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
+ import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
 }
 function ice(){
  let flavors=['🍓','🍋','🍫','🫐','🥝'],colors=['#ff90a5','#ffdf58','#976854','#aba2fc','#91d670'],order=mix(flavors).slice(0,hard?5:3),stack=[]

@@ -127,6 +127,35 @@ nav{width:calc(100% - 16px);gap:7px 5px}nav button,nav button:nth-last-child(-n+
 #play>.row button{border-radius:30px}
 header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 @media(max-width:360px){#game[data-game="3"] .row button{padding:8px 5px}#game[data-game="3"] .row button div{font-size:45px!important}}
-.nursery i, .shelf i, .scene i, .grid i, #map i{clip-path:inset(3.4% 1.5% 0 0)}.summary progress::-webkit-progress-bar{background:#e0ebfa;border-radius:10px}.summary progress::-webkit-progress-value{background:#3dc9a5;border-radius:10px}.summary progress{appearance:none}</style>
+.nursery i, .shelf i, .scene i, .grid i, #map i{clip-path:inset(3.4% 1.5% 0 0)}.summary progress::-webkit-progress-bar{background:#e0ebfa;border-radius:10px}.summary progress::-webkit-progress-value{background:#3dc9a5;border-radius:10px}.summary progress{appearance:none}#root.town{min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+#village{position:relative;width:100%;flex:1;min-height:360px;touch-action:none;overflow:hidden}
+#village canvas{position:absolute;inset:0}
+#village .place{position:absolute;transform:translate(-50%,-10%);background:#fffef9;border:2px solid var(--tone);color:var(--tone);min-height:35px;padding:5px 12px;box-shadow:0 3px 0 var(--tone),0 6px 12px #194a7055;border-radius:22px;white-space:nowrap;font-size:clamp(13px,1.7vw,17px);line-height:1.15}
+.place:before{content:"";position:absolute;inset:-7px -2px}
+#townTip{background:#ffffffed;border-radius:30px;padding:9px 19px;font-size:16px;color:#304979;margin-top:6px;box-shadow:0 4px #3680b94f}
+#townCtl{margin:2px auto max(16px,env(safe-area-inset-bottom));padding:6px 8px 10px;border:2px solid white;background:#edffffe8;border-radius:25px;box-shadow:0 6px 18px #14819d42;max-width:96vw}
+#townCtl .row{margin:0;gap:7px}
+#townCtl div:not(.row){font-size:15px;padding:4px 3px 11px}
+.bridges button{color:white;border-radius:19px;background:linear-gradient(#ff8a9b,#f14269);box-shadow:0 4px #bc3353}
+.bridges button+button{background:linear-gradient(#5aa2f6,#3454db);box-shadow:0 4px #353699}
+#map{grid-template-columns:1.1fr 1.18fr 1fr 1fr;width:min(97%,680px);gap:7px}
+#map .townBtn{background:linear-gradient(#ff9a9f,#ed4e76);color:white;box-shadow:0 4px #b63663}
+@media(max-width:600px){
+ #map{grid-template-columns:repeat(4,1fr);gap:5px}
+ #map button{flex-direction:column;font-size:clamp(12px,3.4vw,15px);line-height:1.1;gap:2px;padding:5px 0}
+ #map span{font-size:23px;height:26px}#map i{width:26px}
+ #village .place{padding:4px 7px;min-height:30px;font-size:13px}
+ #townTip{font-size:14px}
+ #townCtl button{font-size:14px;padding:8px 10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #map{grid-template-columns:1fr;width:112px}
+ #root.town{display:grid;grid-template-columns:1fr 154px;grid-template-rows:55px 1fr}
+ #townTip{display:none}#village{min-height:285px;height:100%}
+ #townCtl{margin:0 8px 0 0;padding:8px 3px}
+ #townCtl button{font-size:13px}
+ #village .place{padding:3px 6px;min-height:25px;font-size:12px}
+}
+</style>
 <body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="play.js?v=lagoon"></script></body></html>
+<script src="shared.js"></script><script src="play.js?v=town1"></script></body></html>

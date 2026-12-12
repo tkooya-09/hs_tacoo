@@ -27,13 +27,43 @@ function shop(){
 pop.onclose=()=>{if($('#stars'))$('#stars').textContent='⭐ '+wallet().stars;if($('#hat'))$('#hat').textContent=wallet().hat}
 function start(i){if(i>=20&&i<26){location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
  if(location.hash==='#'+i)render();else location.hash=i}
-function home(){if(location.hash)location.hash='';else render()}
+function home(){if(location.hash.startsWith('#town-')&&!list){location.hash='town';return}if(location.hash)location.hash='';else render()}
+function town(){
+ const places=[
+ ['별빛 학교','시계탑 아래에서 한글과 숫자를 배워요.',[22,21,35]],
+ ['새싹 시청','우리 마을을 알아보고 길을 이어요.',[25,8]],
+ ['소방서','소방차와 함께 동물을 구하러 가요.',[16]],
+ ['시아네 집','가구를 고르고 나만의 방을 만들어요.',[11,4]],
+ ['빵집','달콤한 케이크와 피자를 만들어요.',[2,10]],
+ ['동물병원','아픈 동물을 돌봐요.',[6,3]]]
+ root.className='town'
+ root.innerHTML=`<header><button id="leave">‹ 동산</button><h1><b>시아</b>네 마을</h1><button class="gold" id="stars" onclick="shop()">⭐ ${wallet().stars}</button><button aria-label="부모님 설정" onclick="settings()">⚙</button></header><div id="townTip">건물을 누르면 가까이서 볼 수 있어요</div><div id="village"></div><section id="townCtl"></section>`
+ let scene,n=serial,host=$('#village'),ctl=$('#townCtl'),tip=$('#townTip')
+ $('#leave').onclick=()=>{list=false;location.hash=''}
+ function main(){
+ scene?.zoom(null)
+ tip.textContent=scene?'건물을 눌러 구경하고 다리를 건너요':'마음에 드는 곳을 골라요'
+ ctl.innerHTML=''
+ if(scene)row(ctl,['🌉 장미다리','🌉 하늘다리'],i=>{scene.walk(6+i);tone();tip.textContent=(i?'하늘다리':'장미다리')+'를 건너 산책해요'},'bridges')
+ else row(ctl,places.map(v=>v[0]),visit,'')
+ }
+ function visit(i){
+ scene?.zoom(i);tone(620)
+ let [name,intro,ids]=places[i];tip.textContent=name;ctl.innerHTML='<div>'+intro+'</div>'
+ let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];if(k>=20&&k<26)location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][k-20];else location.hash='town-'+k},'')
+ r.firstChild.className='hot'
+ }
+ import('./town.js?v=1').then(m=>{if(n!==serial)return;scene=m.mount(host,visit);clean=()=>scene.destroy();main()}).catch(()=>{if(n===serial){host.innerHTML='<div class="big">🏫 🏛️ 🚒<br>🏡 🥐 🏥</div>';main()}})
+}
+
 function render(){
  clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
- id=/^#(\d|1\d|2[6-9]|3[0-5])$/.test(location.hash)?Number(location.hash.slice(1)):-1
+ if(location.hash==='#town'){town();return}
+ let link=location.hash.replace(/^#town-/,'#')
+ id=/^#(\d|1\d|2[6-9]|3[0-5])$/.test(link)?Number(link.slice(1)):-1
  root.className=id>=0?'inside':list?'gallery':'island'
- root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">🏠</a>':'<button onclick="home()">‹ 동산</button>'}<h1>${id<0?'<b>시아</b>의 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
+ root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">🏠</a>':(location.hash.startsWith('#town-')?'<button onclick="home()">‹ 마을</button>':'<button onclick="home()">‹ 동산</button>')}<h1>${id<0?'<b>시아</b>의 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
  if(id>=0){
  root.insertAdjacentHTML('beforeend','<section id="play"><h2 aria-live="polite" id="say"></h2><div id="game"></div><div class="row"><button onclick="render()">↻ 다시 하기</button><button onclick="list=true;home()">전체 놀이</button></div></section>')
  games[id]();return}
@@ -51,7 +81,7 @@ function render(){
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button></div>`)
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button></div>`)
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}

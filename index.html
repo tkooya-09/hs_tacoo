@@ -252,6 +252,12 @@ body{background:#f2f8fc;color:var(--ink)}button{transition:box-shadow .16s,trans
 .hunt .treasures svg{width:clamp(22px,8dvh,54px);max-height:100%}
 }
 @media(min-aspect-ratio:1/1) and (max-height:450px){.hunt .topbar button{padding:3px 6px;min-height:36px}.hunt .treasures>div{font-size:13px}}
+
+#paintSong{flex:none;min-width:40px;min-height:40px;padding:6px 9px;white-space:nowrap;background:#edf2f7}
+#paintSong[aria-pressed=true]{background:#fff0bf;color:#674818}
+.topbar:has(#paintSong) .ttl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-links{flex-wrap:wrap}
+@media(max-width:540px){.topbar:has(#paintSong){gap:3px;padding:4px}.topbar:has(#paintSong) .rbtn.small{padding:5px;font-size:14px}.home-links #paintSong{font-size:13px}.hunt .topbar #paintSong{padding:3px;min-width:36px}}
 </style>
 </head>
 <body>
@@ -1554,6 +1560,55 @@ extraCSS.textContent='.art-box canvas{touch-action:none}.shake{animation:shake .
 document.head.appendChild(extraCSS);
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}},{passive:true});
 /* 시작: 항상 어린이(아동용) 홈으로 */
+// 그림놀이 화면 사이에서 재생 위치를 유지한다.
+const paintSong=new Audio();
+paintSong.preload='none';
+paintSong.src='assets/bingle-line.mp3';
+paintSong.loop=true;
+paintSong.volume=.56;
+let songEnabled=store.get('paintSong')!==false,songStarted=false,songFailed=false;
+function songLabel(){
+ const b=app.querySelector('#paintSong');
+ if(!b)return;
+ const playing=!paintSong.paused;
+ const label=songFailed?'음악 다시 재생':playing?'음악 끄기':'음악 켜기';
+ b.title='빙글빙글 선 하나 · '+label;
+ b.setAttribute('aria-label',b.title);
+ b.setAttribute('aria-pressed',String(playing));
+ b.textContent=(playing?'🎵':songFailed?'↻':'🔇')+(b.closest('.home-links')?' '+label:'');
+}
+function syncSong(){
+ if(!songStarted||!songEnabled||document.hidden||app.querySelector('.num')){
+  paintSong.pause();songLabel();return;
+ }
+ if(paintSong.paused){
+  songFailed=false;
+  paintSong.play().catch(err=>{if(err.name!=='AbortError'){songFailed=true;songLabel()}});
+ }
+ songLabel();
+}
+function mountSong(){
+ const bar=app.querySelector('.home-links,.topbar');
+ if(bar&&!bar.querySelector('#paintSong')){
+  const btn=document.createElement('button');
+  btn.id='paintSong';btn.className='rbtn small';
+  btn.onclick=()=>{
+   songStarted=true;songEnabled=paintSong.paused;store.set('paintSong',songEnabled);syncSong();
+  };
+  bar.append(btn);
+ }
+ syncSong();
+}
+new MutationObserver(mountSong).observe(app,{childList:true});
+for(const event of ['playing','pause','error'])paintSong.addEventListener(event,songLabel);
+document.addEventListener('click',e=>{
+ if(!e.isTrusted||e.target.closest('#paintSong,#mNum,#mHangul')||app.querySelector('.num'))return;
+ songStarted=true;syncSong();
+},true);
+document.addEventListener('visibilitychange',syncSong);
+window.addEventListener('pagehide',()=>paintSong.pause());
+window.addEventListener('pageshow',syncSong);
+
 function openGame(){
  document.querySelectorAll('.overlay').forEach(el=>el.remove());
  go(location.hash==='#hidden'?hideMenu:location.hash==='#hangul'?koHome:location.hash==='#numbers'?numHome:showHome);

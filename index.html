@@ -679,7 +679,32 @@ function sdSea(v){
  +'<circle cx="330" cy="344" r="26" fill="'+(v?'#a3e4ff':'#ffd93d')+'"/>'
  +'<path class="fx" d="M330 318q-16 26 0 52M330 318q16 26 0 52" fill="none" stroke="#ff5d5d" stroke-width="4"/>';
 }
+function puzzleCharm(x,y,k){
+ const shapes=[
+ '<path fill="#ff698e" d="M0 19C-47-9-12-30 0-12C12-30 47-9 0 19Z"/>',
+ '<path fill="#ffda55" d="M0-23L7-8L23-6L12 5L15 21L0 13L-15 21L-12 5L-23-6L-7-8Z"/>',
+ '<path fill="#76cf91" d="M-16 16Q-28-17 18-19Q21 25-16 16ZM-18 18L6-6"/>',
+ '<circle r="18" fill="#87deff"/><circle cx="-5" cy="-6" r="5" stroke="none" fill="white"/>',
+ '<path fill="#d9a1ff" d="M-9-9C-9-26 9-26 9-9C26-9 26 9 9 9C9 26-9 26-9 9C-26 9-26-9-9-9Z"/><circle r="7" fill="#ffda55"/>'
+ ];
+ return '<g transform="translate('+x+' '+y+')" stroke="#42364c" stroke-width="3.5">'+shapes[k]+'</g>';
+}
+function picturePuzzle([id,changes]){
+ const d=ALLD.find(item=>item.id===id);
+ return {id:'find_'+id,name:d.name,icon:d.icon,spots:changes.map(([x,y])=>({x,y})),scene(other){
+  let index=-1;
+  const body=d.svg.replace(/data-c="([^"]+)"/g,(_,color)=>{
+   index++;
+   const change=changes.find(c=>c[2]===index);
+   return 'fill="'+(other&&change?change[3]:color)+'"';
+  });
+  return body+changes.map(([x,y,i,k],n)=>i<0?(other&&n===4?'':puzzleCharm(x,y,other?(k+2)%5:k)):'').join('');
+ }};
+}
+const puzzleChanges={"jurassic0": [[232, 329, 3, "#35c4b0"], [80, 121, 4, "#35c4b0"], [255, 211, 5, "#35c4b0"], [338, 38, -1, 3], [352, 242, -1, 4]], "jurassic1": [[184, 346, 8, "#ffbf39"], [286, 176, 10, "#35c4b0"], [352, 308, 12, "#ffbf39"], [295, 51, -1, 4], [38, 43, -1, 0]], "jurassic2": [[163, 236, 2, "#35c4b0"], [89, 299, 5, "#35c4b0"], [217, 86, 7, "#35c4b0"], [302, 131, -1, 0], [286, 362, -1, 1]], "jurassic3": [[76, 118, 2, "#ff6487"], [196, 217, 5, "#ffbf39"], [210, 122, -1, 0], [290, 176, -1, 1], [38, 207, -1, 2]], "jurassic4": [[262, 121, 1, "#35c4b0"], [64, 79, 4, "#ffbf39"], [176, 317, 5, "#ff6487"], [177, 67, -1, 2], [362, 106, -1, 3]], "jurassic5": [[184, 338, 2, "#ffbf39"], [362, 255, -1, 1], [91, 220, -1, 2], [362, 159, -1, 3], [362, 351, -1, 4]], "jurassic6": [[266, 118, 3, "#35c4b0"], [179, 290, 6, "#ffbf39"], [77, 54, 7, "#ffbf39"], [350, 38, -1, 4], [172, 38, -1, 0]], "jurassic7": [[296, 121, 6, "#35c4b0"], [306, 260, 7, "#35c4b0"], [70, 315, 8, "#ff6487"], [38, 38, -1, 0], [345, 38, -1, 1]], "jurassic8": [[127, 256, 4, "#35c4b0"], [265, 306, 6, "#35c4b0"], [169, 349, 9, "#35c4b0"], [38, 48, -1, 1], [302, 38, -1, 2]], "jurassic9": [[190, 185, 4, "#ffbf39"], [173, 319, 5, "#ff6487"], [359, 308, 9, "#35c4b0"], [362, 142, -1, 2], [38, 65, -1, 3]], "story0": [[179, 70, 12, "#35c4b0"], [135, 238, 13, "#35c4b0"], [226, 302, 16, "#35c4b0"], [78, 108, -1, 3], [316, 322, -1, 4]], "story1": [[350, 300, 7, "#ffbf39"], [271, 88, 8, "#35c4b0"], [215, 277, 10, "#35c4b0"], [73, 95, -1, 4], [328, 190, -1, 0]], "story6": [[87, 305, 8, "#ffbf39"], [333, 233, 9, "#35c4b0"], [168, 354, 11, "#ffbf39"], [320, 81, -1, 4], [313, 324, -1, 0]], "story7": [[316, 234, 7, "#ffbf39"], [222, 308, 8, "#ffbf39"], [159, 188, 9, "#ffbf39"], [80, 66, -1, 0], [323, 86, -1, 1]], "story9": [[138, 148, 13, "#35c4b0"], [227, 366, 14, "#35c4b0"], [343, 317, 16, "#ffbf39"], [54, 89, -1, 2], [337, 210, -1, 3]], "story13": [[218, 289, 5, "#35c4b0"], [60, 288, 6, "#35c4b0"], [219, 87, 7, "#35c4b0"], [65, 192, -1, 1], [331, 165, -1, 2]], "story17": [[243, 266, 14, "#35c4b0"], [351, 355, 15, "#35c4b0"], [55, 282, 16, "#35c4b0"], [257, 95, -1, 0], [255, 362, -1, 1]], "story18": [[143, 153, 13, "#ffbf39"], [124, 297, 11, "#ffbf39"], [357, 357, 16, "#35c4b0"], [65, 65, -1, 1], [201, 223, -1, 2]], "fairy0": [[271, 350, 6, "#35c4b0"], [100, 346, 7, "#35c4b0"], [362, 248, -1, 2], [76, 234, -1, 3], [362, 152, -1, 4]], "fairy4": [[138, 143, 5, "#35c4b0"], [264, 251, 7, "#35c4b0"], [336, 124, 8, "#35c4b0"], [246, 39, -1, 2], [38, 60, -1, 3]]};
+
 const DIFF_GAMES=[
+ ...Object.entries(puzzleChanges).map(picturePuzzle),
  {id:'picnic',name:'코리요의 소풍',icon:'🧺',scene:sdPicnic,
   spots:[{x:330,y:112},{x:100,y:142},{x:208,y:168},{x:300,y:336},{x:62,y:62}]},
  {id:'sea',name:'신나는 바닷가',icon:'🏖️',scene:sdSea,
@@ -779,7 +804,7 @@ function showHome(){
  <div class="home-progress"><span class="progress-icon" aria-hidden="true">🌟</span><div class="progress-copy">내가 완성한 그림 <strong>${completed} / ${ALLD.length}</strong> · 모은 스티커 <strong>${P.stickers.length}개</strong></div><span class="progress-pill">조금씩, 즐겁게!</span></div>
  <section aria-labelledby="play-title"><h2 class="play-heading" id="play-title">어떤 놀이를 해볼까?</h2><p class="play-sub">마음에 드는 놀이를 골라 콕 눌러봐요.</p><div class="menu-grid">
  <button class="menu-card" id="mColor"><span class="mi" aria-hidden="true">🎨</span>색칠공부<span class="md">48가지 그림에<br>나만의 색을 입혀요</span></button>
- <button class="menu-card" id="mDiff"><span class="mi" aria-hidden="true">🔍</span>틀린그림찾기<span class="md">꼭꼭 숨은 다른 곳<br>5개를 찾아봐요</span></button>
+ <button class="menu-card" id="mDiff"><span class="mi" aria-hidden="true">🔍</span>틀린그림찾기<span class="md">총 22문제 · 다른 곳<br>5개를 찾아봐요</span></button>
  <button class="menu-card" id="mQuiz"><span class="mi" aria-hidden="true">💡</span>화성시 퀴즈<span class="md">부모님과 함께<br>화성을 알아가요</span></button>
  <button class="menu-card" id="mStk"><span class="mi" aria-hidden="true">⭐</span>칭찬 스티커판<span class="md">차곡차곡 모은<br>나의 반짝이는 기록</span></button>
  </div></section><footer class="foot"><span>3~7세를 위한 색칠 놀이 · 부모님과 함께 즐겨요</span><a href="https://tkooya-09.github.io/" target="_blank" rel="noopener noreferrer">전명구의 AI 작업실</a></footer></div>`;
@@ -989,7 +1014,7 @@ function showColoring(id,adult){
 function showDiffMenu(){
  let html='<div class="screen"><div class="topbar">'
  +'<button class="rbtn small" id="bHome">🏠 처음으로</button>'
- +'<div class="ttl">🔍 틀린그림찾기 · 놀이 고르기</div></div>'
+ +'<div class="ttl">🔍 틀린그림찾기 · 22문제</div></div>'
  +'<div class="scroll"><div class="dgrid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">';
  DIFF_GAMES.forEach((g,i)=>{
   html+='<button class="dcard" data-i="'+i+'">'+sceneSVG(g.scene(false))

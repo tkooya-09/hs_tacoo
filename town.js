@@ -2,7 +2,7 @@ import {build,buildings,colors} from './neighbors.js'
 import * as T from './assets/three.js'
 const places=['별빛 학교','새싹 시청','소방서','시아네 집','빵집','동물병원']
 const hues=['#3564b9','#10857f','#ce4048','#cb497f','#9d581d','#5a50b3']
-export function mount(el,visit,neighbors=false){
+export function mount(el,visit,neighbors=false,inside=false){
  const layout=neighbors?[0,1,2,3,5]:[0,1,2,3,4,5]
  function point(i){let slot=layout[i];return new T.Vector3((slot%3-1)*5.4,0,slot<3?-8.5:8.21)}
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true}),canvas=renderer.domElement
@@ -39,6 +39,59 @@ export function mount(el,visit,neighbors=false){
  function bush(x,z,col){let g=group(x,.06,z);ball(g,'#49b958',0,.23,0,.57,.34,.4)
  for(let j=-1;j<=1;j++){ball(g,col,j*.31,.49-.08*Math.abs(j),.09,.135);ball(g,yellow,j*.31,.55-.08*Math.abs(j),.17,.056)}}
  function lamp(x,z){let g=group(x,0,z);pole(g,ink,0,.7,0,.065,1.4,.065);pole(g,ink,0,.18,0,.14,.36,.14);ball(g,'#fff6a6',0,1.43,0,.246);obj(g,'k',ink,0,1.67,0,.28,.23,.28)}
+ if(inside){
+ const p=fixed,oak='#d88f68',rose='#ea6595',lilac='#9574d4'
+ box(p,oak,0,-.25,0,12.4,.46,8.6)
+ for(let i=0;i<14;i++)box(p,i%2?'#ffc992':'#ffd8ab',0,-.06,-3.9+i*.6,12,.14,.596)
+ box(p,'#ffb7b9',0,2.44,-4.15,12.32,5,.32)
+ for(let i=-9;i<=9;i++)box(p,'#ffc7c6',i*.62,2.45,-3.98,.23,4.92,.04)
+ box(p,white,0,.23,-3.95,12,.46,.13)
+ box(p,rose,0,4.99,-4.15,12.45,.18,.45)
+ for(let s of [-1,1]){
+ box(p,'#ffabae',6.07*s,.62,0,.23,1.32,8.4)
+ box(p,white,6.07*s,1.31,0,.29,.12,8.4)
+ box(p,'#ffc6bf',6.07*s,2.45,-3,.23,5,2.36)
+ }
+ box(p,white,0,3,-3.82,3.6,2.95,.2);box(p,'#72cbf6',0,3,-3.69,3.25,2.59,.08)
+ ball(p,yellow,.84,3.7,-3.62,.36,.36,.07)
+ for(let j=-1;j<2;j++)ball(p,white,-.81+.33*j,3.16,-3.59,.41,j?.18:.32,.07)
+ box(p,white,0,3,-3.54,.11,2.67,.1);box(p,white,0,2.79,-3.54,3.25,.11,.1)
+ box(p,white,0,1.56,-3.64,3.85,.16,.51)
+ for(let s of [-1,1]){
+ box(p,rose,s*1.75,3,-3.4,.52,3,.35);box(p,yellow,s*1.75,2.66,-3.35,.55,.19,.4)
+ }
+ // Wardrobe with twin doors
+ let a=group(-4.06,0,-2.85)
+ box(a,lilac,0,2,0,2.98,4,1.48)
+ for(let s of [-1,1]){
+ box(a,'#dbbaff',s*.69,2,.76,1.31,3.7,.18)
+ ball(a,yellow,s*.22,1.91,.92,.13)
+ ball(a,white,s*.72,2.98,.85,.38,.39,.07)
+ ball(a,pink,s*.72,2.98,.9,.24,.25,.07)}
+ box(a,white,0,4,0,3.12,.19,1.61)
+ hit(a,0,2,0,3,4.2,1.8,4)
+ // Bed
+ let d=group(4,0,-1.4)
+ box(d,oak,0,.52,0,3,1,4.87);box(d,rose,0,1.32,-2.23,3.12,2.59,.35)
+ box(d,white,0,1.06,0,2.96,.53,4.62);box(d,'#fff2cf',0,1.44,-1.49,2.33,.46,1.09)
+ box(d,'#ff859f',0,1.25,.73,3.05,.4,3.16);box(d,white,0,1.44,-.64,3.1,.21,.39)
+ for(let x of [-.89,0,.89])for(let z of [.1,1,1.9])ball(d,'#ffe9ad',x,1.45,z,.18,.03,.18)
+ hit(d,0,1,0,3.1,2,4.9,11)
+ // Play rug and toy bear
+ ball(p,'#f77895',0,.033,1.1,3.39,.05,2.46);ball(p,'#fff5c9',0,.067,1.1,3.17,.04,2.28)
+ ball(p,'#69d7ca',0,.096,1.1,2.89,.03,2.04)
+ let bear=group(4.68,0,2.62)
+ ball(bear,oak,0,.59,0,.61,.69,.5);ball(bear,oak,0,1.3,0,.74,.64,.55)
+ for(let s of [-1,1]){ball(bear,oak,.54*s,1.76,0,.27);ball(bear,ink,.26*s,1.36,.53,.061);ball(bear,oak,.42*s,.27,.35,.32)}
+ ball(bear,white,0,1.14,.52,.32,.21,.1);ball(bear,ink,0,1.23,.62,.091)
+ let t=group(-4.25,0,1.45)
+ pole(t,wood,0,.53,0,.23,1,.23);pole(t,oak,0,.11,0,.74,.19,.74)
+ pole(t,white,0,1.07,0,1.32,.19,1.32)
+ pole(t,blue,0,1.19,0,.92,.08,.92);pole(t,rose,0,1.45,0,.8,.48,.8);pole(t,white,0,1.71,0,.83,.13,.83)
+ for(let i=0;i<7;i++)ball(t,red,.57*Math.cos(i*.898),1.84,.57*Math.sin(i*.898),.14,.19,.14)
+ pole(t,yellow,0,2,0,.07,.5,.07);ball(t,'#ff9339',0,2.36,0,.087,.16,.087)
+ hit(t,0,1.1,0,2.66,2.3,2.66,2)
+ }else{
  for(let sign of [-1,1]){
  let z=sign*6.85
  box(fixed,'#e9a568',0,-.6,z,18,1.02,10.18)
@@ -147,6 +200,7 @@ function bridge(x,col,id){
  })
 
  if(neighbors){for(let x of [-1.48,1.48]){tree(x,8.5,1);bush(x,9.5,pink);bush(x,7.33,yellow)}}
+ }
  // Draw identical parts together on mobile.
  const batches=new Map()
  fixed.updateMatrixWorld(true)
@@ -167,6 +221,7 @@ function bridge(x,col,id){
  ball(duck,yellow,0,.04,0,.45,.25,.28);ball(duck,yellow,.24,.31,0,.25)
  ball(duck,'#fb8030',.47,.29,0,.17,.06,.133);ball(duck,ink,.32,.37,.221,.04)
  for(let i=0;i<3;i++)ball(duck,white,-.61-i*.32,0,.1*i,.18,.04,.045)
+ if(inside){duck.visible=false;kid.position.set(0,.14,1.25)}
  kid.scale.setScalar(1.12);let time=0,raf,last=0,dead=false,w,h,mag=1,angle=-.095,drag,focus=0,queue=[],phase=0
  let reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  function walk(index){
@@ -179,10 +234,10 @@ function bridge(x,col,id){
  }
  function render(){
  if(dead||!w||!h)return
- let span=Math.max(20.8*h/w,22.8)/mag
+ let span=inside?Math.max(13.35*h/w,9.85):Math.max(20.8*h/w,22.8)/mag
  cam.top=span/2;cam.bottom=-cam.top;cam.right=span*w/h/2;cam.left=-cam.right
  let fx=focus?focus.x:0,fz=focus?focus.z:0
- cam.position.set(fx+26*Math.sin(angle),focus?20:28,fz+26*Math.cos(angle));cam.lookAt(fx,1.1,fz);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ if(inside){cam.position.set(1.8,19,26);cam.lookAt(0,1.95,0)}else{cam.position.set(fx+26*Math.sin(angle),focus?20:28,fz+26*Math.cos(angle));cam.lookAt(fx,1.1,fz)}cam.updateProjectionMatrix();cam.updateMatrixWorld()
  for(let [b,v] of pins){let pt=v.clone().project(cam);b.hidden=!!focus||Math.abs(pt.x)>.96||Math.abs(pt.y)>.94
  b.style.left=Math.min(w-b.offsetWidth/2-2,Math.max(b.offsetWidth/2+2,(pt.x+1)*w/2))+'px';b.style.top=(1-pt.y)*h/2+'px'}
  renderer.render(scene,cam)
@@ -190,25 +245,34 @@ function bridge(x,col,id){
  function frame(t){if(dead)return;raf=requestAnimationFrame(frame);if(document.hidden||document.querySelector('dialog[open]')||t-last<(queue.length?33:84))return
  let dt=Math.min(.1,(t-last)/1000);last=t;time+=dt
  if(!reduced){duck.position.x=8*Math.sin(time*.18);duck.position.z=.21*Math.cos(time*1.2);duck.rotation.y=Math.cos(time*.18)>0?0:pi}
+ let moving=queue.length>0
  if(queue.length){
  let [x,z]=queue[0],p=kid.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),step=Math.min(dt*4.1,d)
  if(d>.001){kid.rotation.y=Math.atan2(dx,dz);p.x+=dx*step/d;p.z+=dz*step/d}
- p.y=.072+(Math.abs(p.z)<=2.29?.45*Math.cos(p.z*.69):0)
+ p.y=inside?.14:.072+(Math.abs(p.z)<=2.29?.45*Math.cos(p.z*.69):0)
  phase+=dt*12;feet.forEach((leg,j)=>leg.rotation.x=Math.sin(phase+j*pi)*.55)
  if(d<=step+.001){queue.shift();if(!queue.length){kid.rotation.y=0;feet.forEach(f=>f.rotation.x=0)}}
  }
- if(!reduced||queue.length)render()
+ if(inside?moving:!reduced||queue.length)render()
  }
  let ro=new ResizeObserver(()=>{w=el.clientWidth;h=el.clientHeight;renderer.setSize(w,h);render()});ro.observe(el)
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,false]}
- canvas.onpointermove=e=>{if(drag){let dx=e.clientX-drag[0];if(Math.abs(dx)>6){drag[3]=true;angle=Math.max(-.265,Math.min(.265,drag[2]-dx*1.45/w));render()}}}
+ canvas.onpointermove=e=>{if(drag&&!inside){let dx=e.clientX-drag[0];if(Math.abs(dx)>6){drag[3]=true;angle=Math.max(-.265,Math.min(.265,drag[2]-dx*1.45/w));render()}}}
  canvas.onpointercancel=()=>drag=null
  canvas.onpointerup=e=>{if(!drag)return;let tap=!drag[3]&&Math.abs(e.clientY-drag[1])<12;drag=null;if(!tap||focus)return
  let r=canvas.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera({x:2*(e.clientX-r.left)/w-1,y:1-2*(e.clientY-r.top)/h},cam)
  let hit=ray.intersectObjects(pickers,false)[0]?.object
+ if(inside){
+ if(hit){visit(hit.userData.id);return}
+ let pt=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.14),new T.Vector3())
+ if(pt&&Math.abs(pt.x)<6&&Math.abs(pt.z)<4.2){
+ let x=T.MathUtils.clamp(pt.x,-2,1.92),z=T.MathUtils.clamp(pt.z,-2.7,3.44)
+ if(reduced){kid.position.set(x,.14,z);render()}else queue=[[x,z]]
+ }
+ return}
  if(hit){let id=hit.userData.id;id<6?visit(id):walk(id)}}
  raf=requestAnimationFrame(frame)
- return {walk,zoom(i){if(i===null){focus=0;mag=1;angle=-.095}else{focus=point(i);mag=neighbors&&i===4?2.31:2.69;angle=-.2}render()},
+ return {walk,atHome(){kid.position.set(-5.4,.07,10.48);render()},zoom(i){if(i===null){focus=0;mag=1;angle=-.095}else{focus=point(i);mag=neighbors&&i===4?2.31:2.69;angle=-.2}render()},
  destroy(){dead=true;cancelAnimationFrame(raf);ro.disconnect();for(let g of Object.values(geo))g.dispose();for(let a of mat.values())a.dispose();for(let p of pickers)p.material.dispose();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose()});renderer.dispose();renderer.forceContextLoss()}}
 }
 

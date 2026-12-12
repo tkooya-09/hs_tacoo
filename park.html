@@ -201,6 +201,33 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 .studio #game .tray button{font-size:clamp(20px,7vmin,33px)}
 }
 @media(max-width:350px){.studio .tools>*{padding:4px 6px;font-size:12px}.studio header h1{font-size:14px}}
+
+#root.cottage{height:100dvh;min-height:0;background:linear-gradient(#b5eaff,#fff2e2);overflow:hidden}
+.cottage #village{min-height:0}
+.cottage #townCtl{margin-bottom:10px}
+.cottage #townCtl button{font-size:clamp(14px,2.4vmin,26px);padding:1.3vmin 1.8vmin}
+@media(min-width:600px) and (min-height:520px){
+.studio #play{padding:0 .75vw 1dvh;gap:.65vmin}
+.studio #game{padding:.7vmin;grid-template-rows:minmax(0,1fr) min(24dvh,39vw);gap:.8vmin}
+.studio header{padding:.65dvh 1vw}
+.studio #game .tray button{font-size:min(7.8vmin,5.6dvh)}
+.studio #say{padding:.25dvh 1vw}
+.studio .tools>*{min-height:4.8dvh}
+.studio .tray{gap:.9vmin}
+}
+@media(min-width:600px) and (min-height:520px) and (min-aspect-ratio:11/10){
+.studio #play{grid-template-columns:minmax(0,1fr) 36%;grid-template-rows:auto minmax(0,1fr) auto;gap:1.4vmin;padding:.6vmin 1vmin 1.3vmin}
+.studio #game{display:contents}
+.studio #game .stage{grid-area:1/1/4/2}
+.studio #say{grid-area:1/2;margin:auto;padding:.6vmin;font-size:min(2.3vmin,2.45vw)}
+.studio .tray{grid-area:2/2;gap:1.2vmin}
+.studio #game .tray button{max-height:none;font-size:min(6vw,9.6vmin)}
+.studio #play>.tools{grid-area:3/2;display:grid;grid-template-columns:1fr 1fr;width:100%;gap:1.1vmin;margin:0}
+.studio .tools>*{padding:.7vmin;min-height:6.2vmin;font-size:2.5vmin;min-width:0}
+.studio .tools .hot{min-width:0}
+}
+@media(max-height:520px) and (orientation:landscape){#root.cottage{display:flex}.cottage #townCtl{margin:auto auto 6px}}
+
 </style>
 <body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="play.js?v=dress2"></script></body></html>
+<script src="shared.js"></script><script src="play.js?v=house3"></script></body></html>

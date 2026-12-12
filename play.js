@@ -1,7 +1,7 @@
 const {get,set,wallet,reward,today}=parkStore,$=s=>document.querySelector(s),root=$('#root'),pop=$('#pop')
-const names='그림 퍼즐|짝꿍 카드|케이크 만들기|공룡알 키우기|공주 옷 입히기|마트 놀이|동물병원|낚시 놀이|자동차 길|피아노|피자 만들기|집 꾸미기|나비 잡기|농장 키우기|블록 쌓기|마법 물약|소방관|미로 탈출|풍선 터뜨리기|화석 발굴|색칠공부|공룡 숫자|공룡 한글|숨은그림|틀린그림|화성 퀴즈'.split('|')
-const zones=[[3,6,13,7,19],[2,4,10,11,15],[0,1,8,14,17],[9,12,16,18,5],[20,21,22,23,24,25]],zoneNames=['공룡숲','꾸미기','두뇌섬','체험마을','코리요']
-let zone=get('zone',0),id,clean,serial=0,busy=false,ctx,spoken='',sound=get('voice',true),list=false
+const names='그림 퍼즐|짝꿍 카드|케이크 만들기|공룡알 키우기|공주 옷 입히기|마트 놀이|동물병원|낚시 놀이|자동차 길|피아노|피자 만들기|집 꾸미기|나비 잡기|농장 키우기|블록 쌓기|마법 물약|소방관|미로 탈출|풍선 터뜨리기|화석 발굴|색칠공부|공룡 숫자|공룡 한글|숨은그림|틀린그림|화성 퀴즈|별빛 코스터|회전목마|아이스크림|인형 뽑기|햄스터 톡톡|우주 탐험|과일 기차|그림자 찾기|리듬 따라하기|로봇 코딩'.split('|')
+const zones=[[3,6,13,7,19],[2,4,10,11,15],[0,1,8,14,17],[9,12,16,18,5],[20,21,22,23,24,25],[26,27,28,29,30],[31,32,33,34,35]],zoneNames=['공룡숲','꾸미기','두뇌섬','체험마을','코리요','놀이기구','탐험교실']
+let hard=get('challenge',false),zone=get('zone36',5),id,clean,serial=0,busy=false,ctx,spoken='',sound=get('voice',true),list=false
 const seq=n=>Array.from({length:n},(_,i)=>i),pick=a=>a[Math.floor(Math.random()*a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i;i--){let k=Math.floor(Math.random()*(i+1));[a[k],a[i]]=[a[i],a[k]]}return a}
 function art(i,size=100,h=0){return `<i style="--size:${size}px;background-position:${i%5*25}% ${[0,26,51,76,100][Math.floor(i/5)]}%;filter:hue-rotate(${h}deg)"></i>`}
 function tone(f=600,t=.16){try{ctx??=new AudioContext();ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.value=.085;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t);o.start();o.stop(ctx.currentTime+t)}catch{}}
@@ -13,11 +13,11 @@ function grid(parent,cols,items,fn){let r=row(parent,items,fn,'');r.className='g
 function popup(html){pop.oncancel=null;pop.innerHTML=html;if(!pop.open)pop.showModal()}
 function settings(){
  popup('<h2>부모님 설정</h2><p>오늘의 놀이 시간</p><small>이 브라우저에서 쓰는 시간 약속이에요.<br>잠금 기능은 없어요.</small>')
- let times=[0,10,20,30,45,60];let r=row(pop,times.map(t=>t?t+'분':'제한 없음'),i=>{set('limit',times[i]);settings()},'');r.children[times.indexOf(get('limit',0))].className='on'
+ pop.insertAdjacentHTML('beforeend','<p class="muted">쉬움과 도전은 새 놀이의 목표 개수, 속도, 보기 수와 그림 퍼즐 조각 수를 바꿔요.</p>');let times=[0,10,20,30,45,60];let r=row(pop,times.map(t=>t?t+'분':'제한 없음'),i=>{set('limit',times[i]);settings()},'');r.children[times.indexOf(get('limit',0))].className='on'
  pop.append(button(sound?'음성 안내 켜짐':'음성 안내 꺼짐',()=>{sound=!sound;set('voice',sound);if(!sound)window.speechSynthesis?.cancel();settings()}),button('닫기',()=>pop.close(),'hot'))
 }
 function shop(){
- let w=wallet();popup(`${art(24,80)}<h2>내 별 ${w.stars}개</h2><p>완료한 놀이 배지 ${Object.keys(w.won).length}개</p><small>새 놀이 20종과 코리요 6종 · 한 판에 별 3개</small>`)
+ let w=wallet();popup(`${art(24,80)}<h2>내 별 ${w.stars}개</h2><p>완료한 놀이 배지 ${Object.keys(w.won).length}개</p><small>놀이동산 36종 · 한 판에 별 3개</small>`)
  let gift=button(w.day===today()?'오늘 선물 받았어요':'오늘 선물 받기 ⭐ +5',()=>{let a=wallet();if(a.day!==today()){a.day=today();a.stars+=5;set('wallet',a);tone();shop()}},'gold');gift.disabled=w.day===today();pop.append(document.createElement('p'),gift)
  pop.insertAdjacentHTML('beforeend','<h3>공룡 머리 장식</h3>')
  let hats=['','👑','🎀','🎩','🌸','🧢'];let r=row(pop,hats.map(h=>h?h+(w.items.includes(h)?'':' ⭐5'):'벗기'),i=>{let h=hats[i],a=wallet();if(h&&!a.items.includes(h)){if(a.stars<5)return;a.stars-=5;a.items.push(h)}a.hat=h;set('wallet',a);shop()},'shop')
@@ -25,30 +25,31 @@ function shop(){
  pop.insertAdjacentHTML('beforeend','<p class="muted">'+names.filter((_,i)=>w.won[i]).map(n=>'🏅 '+n).join(' · ')+'</p>');pop.append(button('돌아가기',()=>pop.close(),'hot'))
 }
 pop.onclose=()=>{if($('#stars'))$('#stars').textContent='⭐ '+wallet().stars;if($('#hat'))$('#hat').textContent=wallet().hat}
-function start(i){if(i>=20){location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
+function start(i){if(i>=20&&i<26){location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
  if(location.hash==='#'+i)render();else location.hash=i}
 function home(){if(location.hash)location.hash='';else render()}
 function render(){
  clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
- id=/^#(\d|1\d)$/.test(location.hash)?Number(location.hash.slice(1)):-1
+ id=/^#(\d|1\d|2[6-9]|3[0-5])$/.test(location.hash)?Number(location.hash.slice(1)):-1
  root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">⌂ 작업실</a>':'<button onclick="home()">‹ 동산</button>'}<h1>${id<0?'시아의 어린이 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
  if(id>=0){
  root.insertAdjacentHTML('beforeend','<section id="play"><h2 aria-live="polite" id="say"></h2><div id="game"></div><div class="row"><button onclick="render()">↻ 다시 하기</button><button onclick="list=true;home()">전체 놀이</button></div></section>')
  games[id]();return}
  let nav=document.createElement('nav');root.append(nav)
- zoneNames.forEach((n,i)=>nav.append(button(n,()=>{zone=i;set('zone',i);list=false;render()},!list&&zone===i?'on':'')))
- if(list){root.insertAdjacentHTML('beforeend','<section id="all"></section>');names.forEach((n,i)=>$('#all').append(button((i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡'][i-20]+'</div>')+n+(wallet().won[i]?' 🏅':''),()=>start(i))))}
- else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">손으로 돌려 보고 건물을 콕 눌러요</div></section>');let n=serial;import('./map.js').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()">${list?'3D 동산':'전체 놀이 26'}</button><button onclick="shop()">🎁 선물 · 상점</button><button onclick="start(3)">🦕 내 공룡</button></div>`)
+ zoneNames.forEach((n,i)=>nav.append(button(n,()=>{zone=i;set('zone36',i);list=false;render()},!list&&zone===i?'on':'')))
+ nav.append(button(hard?'도전 중':'쉬움',()=>{hard=!hard;set('challenge',hard);tone();render()},hard?'hot':''))
+ if(list){root.insertAdjacentHTML('beforeend','<section id="all"></section>');names.forEach((n,i)=>$('#all').append(button((i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡',...extraIcons][i-20]+'</div>')+n+(wallet().won[i]?' 🏅':''),()=>start(i))))}
+ else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 톡 눌러 걷고 건물을 눌러 놀아요</div></section>');let n=serial;import('./map.js?v=36').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()">${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">🎁 선물 · 상점</button><button onclick="start(3)">🦕 내 공룡</button></div>`)
 }
 function panel(s,html=''){let g=$('#game');spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
 let spokenHint=''
 function win(extra=''){if(busy)return;busy=true;reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`${art(23,115)}<h2>참 잘했어요!</h2><p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`${art(23,115)}<h2>참 잘했어요!</h2><p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
- let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:3,pieces=mix(seq(n*n)),first=-1
+ let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
  function draw(){let g=panel('두 조각을 눌러 자리를 바꿔요',art(pic,87))
  let r=grid(g,n,pieces.map(()=>''),(i,b)=>{if(first<0){first=i;b.classList.add('picked');tone();return}
@@ -161,4 +162,84 @@ function potion(){
  }draw()
 }
 const games=[()=>puzzle(),pairs,decorate,dino,decorate,market,clinic,catchGame,road,piano,market,decorate,catchGame,farm,blocks,potion,catchGame,maze,catchGame,()=>puzzle(true)]
+const extraIcons=['🎢','🎠','🍦','🧸','🐹','🚀','🚂','🐾','🥁','🤖']
+function ride(){
+ let roller=id===26,g=panel(roller?'기차를 타고 별을 콕 눌러요':'말을 타고 하트를 콕 눌러요','<section id="ride"></section><p id="points"></p>')
+ let n=serial,got=0,goal=hard?8:5,stop=false,rate=hard?1.25:.8,host=$('#ride')
+ let prize=button(roller?'⭐':'💖',()=>{if(stop)return;tone(450+got*65);got++;score();if(got===goal){stop=true;prize.remove();win('한 바퀴 모험 성공!');return}move()},'prize')
+ function score(){$('#points').textContent='모은 보물 '+got+' / '+goal}
+ function move(){prize.style.left=pick([16,34,52,70,84])+'%';prize.style.top=pick([15,32,49,66,83])+'%'}
+ score();host.append(prize);move()
+ let controls=row(g,['천천히','빠르게','잠깐 멈춤'],(i,b)=>{if(got===goal)return
+ if(i===2){stop=!stop;b.textContent=stop?'계속 타기':'잠깐 멈춤';prize.hidden=stop}
+ else{rate=i?1.45:.65;controls.children[0].classList.toggle('on',!i);controls.children[1].classList.toggle('on',!!i)}},'')
+ controls.children[+hard].className='on'
+ import('./map.js?v=36').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
+}
+function ice(){
+ let flavors=['🍓','🍋','🍫','🫐','🥝'],colors=['#ff90a5','#ffdf58','#976854','#aba2fc','#91d670'],order=mix(flavors).slice(0,hard?5:3),stack=[]
+ function draw(){
+ let g=panel('왼쪽부터 차례로 쌓아 주세요',`<div class="order">${order.map((v,i)=>i<stack.length?'✅':v).join(' ')}</div><div class="cone">${stack.slice().reverse().map(v=>'<span style="background:'+colors[flavors.indexOf(v)]+'">'+v+'</span>').join('')}<div></div></div>`)
+ row(g,flavors,(i,b)=>{if(flavors[i]!==order[stack.length])return nope('다음 맛을 확인해요');stack.push(flavors[i]);tone(350+stack.length*85);draw();if(stack.length===order.length)win('아이스크림 완성!')})}draw()
+}
+function claw(){
+ let toys=mix(['🧸','🐥','🐳','🐯','🐰','🐼']).slice(0,hard?6:4),order=mix(toys),pos=0
+ function draw(){let g=panel('화살표로 옮기고 인형을 뽑아요',`<div class="order">찾을 인형　${order[0]}</div><div class="machine" style="--n:${toys.length}"><div class="grab">🧲</div>${toys.map(t=>'<span>'+t+'</span>').join('')}</div>`)
+ let hand=g.querySelector('.grab'),update=()=>hand.style.left=((pos+.5)*100/toys.length)+'%';update()
+ row(g,['◀','뽑기','▶'],i=>{if(i!==1){pos=(pos+(i?1:-1)+toys.length)%toys.length;update();tone(440);return}
+ busy=true;hand.style.top='68%';later(()=>{busy=false;hand.style.top='0';if(toys[pos]!==order[0])return nope('인형 위에 자석을 맞춰요');toys[pos]='';order.shift();tone(820);if(order.length)draw();else win('인형을 모두 뽑았어요!')},460)})}draw()
+}
+function mole(){
+ let score=0,goal=hard?10:6,g=panel('고개를 내민 햄스터를 눌러요','<h3></h3>'),target=-1,tick=0
+ let r=grid(g,3,seq(9).map(()=>''),i=>{if(i!==target)return nope('햄스터를 찾아요');tone(600+score*40);if(++score===goal){tick++;r.children[i].textContent='🌟';win()}else show()})
+ r.classList.add('burrows')
+ function show(){let key=++tick;target=pick(seq(9).filter(i=>i!==target));[...r.children].forEach((b,i)=>b.textContent=i===target?'🐹':pick(['🕳️','🥕','🕳️']));g.firstChild.textContent=score+' / '+goal
+ later(()=>{if(key===tick&&!busy)show()},hard?1250:2700)}show()
+}
+function space(){
+ let lane=1,score=0,goal=hard?9:5,g=panel('별이 있는 길로 로켓을 옮겨요','<h3></h3><div class="space"></div>'),sky=g.lastChild,target=0
+ let lanes=seq(3).map(i=>button('',()=>{lane=i;move()}));sky.append(...lanes)
+ function move(){lanes.forEach((b,i)=>{b.classList.toggle('active',i===lane);b.innerHTML='<span>'+(i===target?'⭐':'🪐')+'</span><strong>'+(lane===i?'🚀':'')+'</strong>'})}
+ function next(){target=pick(seq(3).filter(t=>t!==lane));g.firstChild.textContent='별 '+score+' / '+goal;move()}
+ row(g,['◀','발사','▶'],i=>{if(i!==1){lane=Math.min(2,Math.max(0,lane+(i?1:-1)));move();return}
+ if(lane!==target)return nope('별 아래로 옮겨요');busy=true;lanes[lane].lastChild.style.bottom='68%';tone(820)
+ later(()=>{busy=false;if(++score===goal)win();else next()},460)})
+ next()
+}
+function pattern(){
+ let step=0
+ function draw(){
+ let pool=mix(['🍊','🍏','🍇','🍒','🍉']),[a,b,c]=pool,unit=(hard?[[a,b,c],[a,b,a,c],[a,a,b,c]]:[[a,b],[a,a,b],[a,b,c]])[step],train=unit.concat(unit),ans=train.pop()
+ let g=panel('다음 칸에 탈 과일을 찾아요',`<p>${step+1} / 3</p><div class="train">🚂<br>${train.map(t=>'<span>'+t+'</span>').join('')}<span>？</span></div>`)
+ row(g,mix(pool.slice(0,hard?5:3)),(i,b)=>{if(b.textContent!==ans)return nope('앞에서부터 다시 살펴봐요');tone(720);if(++step===3)win();else draw()})}draw()
+}
+function shadowGame(){
+ let bag=mix([3,4,6,7,8,11,12,16,20,21,22]),step=0
+ function draw(){let ans=bag[step],choices=mix([ans,...mix(bag.filter(v=>v!==ans)).slice(0,hard?5:2)])
+ let g=panel('그림자의 주인을 찾아요',`<p>${step+1} / 5</p><div class="shadow">${art(ans,165)}</div>`)
+ grid(g,3,choices.map(t=>art(t)),i=>{if(choices[i]!==ans)return nope('모양을 다시 봐요');tone(660);if(++step===5)win();else draw()})}draw()
+}
+function drums(){
+ let track=[],idx=0,icons=['🥁','🔔','🎹','🎸'],tones=[230,660,440,330],g=panel('빛나는 순서대로 따라 쳐요','<h3></h3>')
+ let pads=grid(g,2,icons,(i,b)=>{if(playing)return;flash(i);if(i!==track[idx]){idx=0;nope('다시 들어 봐요');play();return}
+ if(++idx===track.length){if(track.length===(hard?6:4))win();else round()}})
+ let playing=false
+ function flash(i){let b=pads.children[i];tone(tones[i],.34);b.classList.add('lit');later(()=>b.classList.remove('lit'),310)}
+ function play(){playing=true;idx=0;g.firstChild.textContent='잘 들어요 · '+track.length+'번';track.forEach((i,k)=>later(()=>flash(i),550+k*620));later(()=>{playing=false;g.firstChild.textContent='이제 내 차례!'},track.length*620+450)}
+ function round(){track.push(pick(seq(hard?4:3)));play()}
+ g.append(button('다시 듣기',()=>{if(!playing)play()}));round()
+}
+function robot(){
+ let size=hard?5:4,p=0,path=[],goal=size*size-1,walls=hard?[1,6,8,13,15,16,18,21]:[2,4,9,11],symbols=['↑','→','↓','←'],shifts=[-size,1,size,-1]
+ function draw(){let g=panel('방향을 골라 로봇을 집까지 보내요')
+ let board=grid(g,size,seq(goal+1).map(i=>p===i?'🤖':i===goal?'🏠':walls.includes(i)?'🪨':'·'),i=>{let d=shifts.indexOf(i-p);if(d>=0){path=[d];run()}})
+ board.classList.add('bot')
+ let queue=document.createElement('p');queue.textContent=path.map(i=>symbols[i]).join(' ')||'한 칸씩 눌러도 돼요';g.append(queue)
+ row(g,symbols,i=>{if(path.length<12)path.push(i);draw()});row(g,['지우기','출발'],i=>{if(!i){path.pop();draw()}else if(path.length)run();else nope('화살표를 먼저 눌러요')},'').lastChild.className='hot'
+ function run(){busy=true;let next=p+shifts[path.shift()];if(next<0||next>goal||walls.includes(next)||Math.abs(next%size-p%size)>1){busy=false;path=[];draw();nope('다른 길로 가 봐요');return}
+ p=next;tone(520);draw();if(p===goal){busy=false;win()}else if(path.length)later(run,330);else busy=false}}
+ draw()
+}
+games.push(...Array(6).fill(null),ride,ride,ice,claw,mole,space,pattern,shadowGame,drums,robot)
 window.onhashchange=render;render()
+

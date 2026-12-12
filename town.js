@@ -1,7 +1,10 @@
+import {build,buildings,colors} from './neighbors.js'
 import * as T from './assets/three.js'
 const places=['별빛 학교','새싹 시청','소방서','시아네 집','빵집','동물병원']
 const hues=['#3564b9','#10857f','#ce4048','#cb497f','#9d581d','#5a50b3']
-export function mount(el,visit){
+export function mount(el,visit,neighbors=false){
+ const layout=neighbors?[0,1,2,3,5]:[0,1,2,3,4,5]
+ function point(i){let slot=layout[i];return new T.Vector3((slot%3-1)*5.4,0,slot<3?-8.5:8.21)}
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true}),canvas=renderer.domElement
  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2))
  el.prepend(canvas)
@@ -92,11 +95,15 @@ function bridge(x,col,id){
  box(g,'#afe8f8',0,.94,1.55,.53,.45,.065);ball(g,yellow,.28,.55,1.58,.076)
  box(g,'#fff6d3',0,.094,1.67,1.42,.19,.52)}
  function flag(g,y,col){pole(g,wood,0,y+.47,0,.04,1,.04);box(g,col,.41,y+.73,0,.82,.46,.084);ball(g,yellow,0,y+1,0,.095)}
- places.forEach((label,i)=>{
- let x=(i%3-1)*5.4,z=i<3?-8.5:8.21,g=group(x,0,z)
+ ;(neighbors?buildings:places).forEach((label,i)=>{
+ let {x,z}=point(i),g=group(x,0,z)
  let col=[blue,mint,red,pink,'#eb7a38','#8870d8'][i]
  let h=[2.55,2.52,2.66,1.88,1.95,2.4][i]
  shade(g,.22,-.12,2.56,1.75)
+ if(neighbors){
+ build(i,g,{obj,box,ball,pole,group,roof,door,pane,disk})
+ h=[2.58,2.47,2.78,2.72,3.47][i]
+ }else{
  box(g,['#ffc958','#ffe5b6','#ff9c73','#ffb8cc','#ffdb87','#eee5ff'][i],0,h/2+.05,0,4.04,h,2.54)
  box(g,col,0,.23,0,4.14,.33,2.62)
  if(i!==2)door(g,col)
@@ -134,10 +141,12 @@ function bridge(x,col,id){
  box(g,red,0,2.78,1.49,1.19,.38,.16);box(g,red,0,2.78,1.49,.38,1.19,.16)
  for(let x of [-1.32,1.32])box(g,mint,x,1.7,1.48,1.16,.15,.57)
  }
+ }
  hit(g,0,h*.65,0,4.29,h*1.38,3.31,i)
- let b=document.createElement('button');b.className='place';b.textContent=label;b.style.setProperty('--tone',hues[i]);b.onclick=()=>visit(i);el.append(b);pins.push([b,new T.Vector3(x,.05,z+2.19)])
+ let b=document.createElement('button');b.className='place';b.textContent=label;b.style.setProperty('--tone',(neighbors?colors:hues)[i]);b.onclick=()=>visit(i);el.append(b);pins.push([b,new T.Vector3(x,.05,z+2.19)])
  })
 
+ if(neighbors){for(let x of [-1.48,1.48]){tree(x,8.5,1);bush(x,9.5,pink);bush(x,7.33,yellow)}}
  // Draw identical parts together on mobile.
  const batches=new Map()
  fixed.updateMatrixWorld(true)
@@ -199,7 +208,7 @@ function bridge(x,col,id){
  let hit=ray.intersectObjects(pickers,false)[0]?.object
  if(hit){let id=hit.userData.id;id<6?visit(id):walk(id)}}
  raf=requestAnimationFrame(frame)
- return {walk,zoom(i){if(i===null){focus=0;mag=1;angle=-.095}else{focus=new T.Vector3((i%3-1)*5.4,0,i<3?-8.5:8.21);mag=2.69;angle=-.2}render()},
+ return {walk,zoom(i){if(i===null){focus=0;mag=1;angle=-.095}else{focus=point(i);mag=neighbors&&i===4?2.31:2.69;angle=-.2}render()},
  destroy(){dead=true;cancelAnimationFrame(raf);ro.disconnect();for(let g of Object.values(geo))g.dispose();for(let a of mat.values())a.dispose();for(let p of pickers)p.material.dispose();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose()});renderer.dispose();renderer.forceContextLoss()}}
 }
 

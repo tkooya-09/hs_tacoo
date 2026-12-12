@@ -156,6 +156,8 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
  #townCtl button{font-size:13px}
  #village .place{padding:3px 6px;min-height:25px;font-size:12px}
 }
+#street{display:flex;gap:6px;margin:4px auto}#street button{min-height:41px;padding:7px 18px;font-size:15px}
+@media(max-height:520px) and (orientation:landscape){#root.town{grid-template-rows:55px auto 1fr}#street{grid-column:2;grid-row:2;flex-direction:column}#village{grid-column:1;grid-row:2/4}#townCtl{grid-column:2;grid-row:3}}
 </style>
 <body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="play.js?v=town1"></script></body></html>
+<script src="shared.js"></script><script src="play.js?v=neighbors"></script></body></html>

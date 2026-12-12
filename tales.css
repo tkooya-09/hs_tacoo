@@ -1,0 +1,126 @@
+
+[data-land]{isolation:isolate;position:relative}
+.taleBg{position:fixed;inset:0;background:#71c7d8 url(assets/tales.webp) 0 0/201% 201% no-repeat;pointer-events:none;z-index:-1;overflow:hidden}
+[data-land="1"]>.taleBg{background-position:100% 0}
+[data-land="2"]>.taleBg{background-position:0 100%}
+[data-land="3"]>.taleBg{background-position:100% 100%}
+[data-land="4"]>.taleBg{background-image:url(assets/glade.webp);background-size:100% 100%}
+.taleBg span{position:absolute;color:#fff9bc;font:900 clamp(11px,2vmin,26px) sans-serif;text-shadow:0 0 8px gold;animation:fleck 6s ease infinite}
+@keyframes fleck{0%,100%{opacity:0;transform:translateY(36px) scale(.5)}40%{opacity:1}90%{opacity:0;transform:translate(20px,-80px)}}
+.lumi{width:clamp(43px,7vmin,80px);vertical-align:middle;filter:drop-shadow(0 4px 3px #813b3940);animation:starHop 2.4s ease-in-out infinite alternate}
+@keyframes starHop{0%{transform:translateY(3%) rotate(-6deg)}100%{transform:translateY(-9%) rotate(7deg)}}
+.pageSpark{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);pointer-events:none;z-index:999;animation:sparkHop .78s both;color:#ffcb2e;text-shadow:0 0 6px white;font-size:6vmin}
+.pageSpark .lumi{width:17vmin}.pageSpark b{position:absolute;left:-24%;top:22%}.pageSpark b+b{left:95%;top:48%}
+@keyframes sparkHop{0%{scale:.4;opacity:0}30%,58%{scale:1;opacity:1}100%{translate:0 -10vh;opacity:0}}
+.talePrize{display:flex;align-items:center;gap:10px;color:#4d3455;text-align:left;background:#fff4cf;border:2px solid #f6d897;border-radius:20px;margin:8px auto;padding:10px;max-width:440px}
+.talePrize .lumi{flex:none}.talePrize small{color:#90532a;font-weight:900}.talePrize p{margin:4px 0!important;font-size:clamp(15px,2vmin,20px)!important;line-height:1.45}
+.storybook{padding:2vmin 3vw;min-height:100dvh;background:linear-gradient(150deg,#3e3478,#2b1f53);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin}
+.bookBar,.turnPage,.chapters,.bookActions,.leaves{display:flex;gap:1vmin;align-items:center;justify-content:center}
+.bookBar,.turnPage{width:min(100%,1150px);justify-content:space-between}
+.bookBar h1{font-size:clamp(18px,3.8vmin,40px);color:#fff4c7;margin:0;text-shadow:0 3px #281c44}
+.storybook button{color:#543e80;border-radius:25px;font-size:clamp(14px,2vmin,24px);padding:8px 1.7vmin}
+.storybook button.hot{color:white}
+.chapters{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,980px);row-gap:10px}
+.chapters button{background:#574c95;box-shadow:0 3px #201c53;color:white}
+.storybook [aria-pressed=true]{background:#ffe096;color:#593a15;box-shadow:0 3px #d98547}
+.spread{display:grid;grid-template-columns:1fr 1fr;width:min(100%,1150px);margin:1vmin 0;border:5px solid #eaa555;border-radius:25px;background:#fff9e6;overflow:hidden;box-shadow:0 6px #ffebb7,0 10px #c57945,0 20px 25px #170f4070;animation:pageIn .28s ease-out}
+@keyframes pageIn{from{opacity:.75;transform:translateY(6px)}}
+.artPage,.textPage{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:2vmin;gap:1.8vmin;min-height:min(52dvh,530px)}
+.artPage .taleBg{position:absolute}.artPage .lumi{width:min(20vmin,180px)}
+.artPage .legend,.artPage p{font-size:clamp(16px,2.35vmin,29px);line-height:1.45;padding:6px 14px;border-radius:17px;background:#251645c9;max-width:94%;margin:0}
+.textPage{color:#443363;box-shadow:inset 12px 0 22px #b4773626}
+.textPage h2{font-size:clamp(22px,3.9vmin,50px);margin:0;color:#793d75}
+.textPage p{font-size:clamp(17px,2.9vmin,32px);line-height:1.6;margin:0;max-width:23ch}
+.leaves button{padding:0;width:clamp(32px,5vmin,60px);min-height:clamp(38px,5vmin,60px)}
+@media(max-width:690px) and (orientation:portrait){
+.spread{grid-template-columns:1fr}.artPage,.textPage{min-height:0;padding:12px}
+.artPage p{font-size:14px}.textPage p{max-width:100%}.artPage .lumi{width:15vmin}
+.chapters{grid-template-columns:repeat(2,1fr)}.chapters button{font-size:13px;padding:4px;min-height:34px}
+.bookBar strong{font-size:12px}.storybook{gap:10px}
+}
+@media(orientation:landscape) and (max-height:520px){
+.storybook{padding:6px 2vw;gap:6px}.storybook button{padding:4px 8px;font-size:13px;min-height:30px}
+.chapters{grid-template-columns:repeat(6,1fr)}.chapters button{font-size:11px}
+.artPage p,.textPage p{font-size:14px}.artPage .lumi{width:15vmin}.artPage,.textPage{padding:5px}
+}
+#root.fresh #game{background:linear-gradient(145deg,#fffdf9f5,#fff5e3ed);border-color:#fff7db;box-shadow:0 6px #daa164,0 15px 20px #5a284033}
+#root.fresh[data-land="1"] #game{background:linear-gradient(150deg,#fffcfffa,#e6ddfff5);box-shadow:0 6px #9a80d7}
+#root.fresh[data-land="4"] #game{background:linear-gradient(150deg,#fffdf5f5,#e8ffceeb);box-shadow:0 6px #6da743}
+.fresh #say{max-width:96%;vertical-align:middle}.fresh #say:before{content:"✦ ";color:#dc7a00}
+.fresh #game[data-game="15"]>i,.fresh #game[data-game="33"] .shadow,.fresh .qemoji{animation:starHop 2s infinite alternate}
+.fresh .cone span:first-child,.fresh .train span{animation:pageIn .35s ease-out}
+.fresh #game[data-game="8"] .grid button,.fresh #game[data-game="17"] .grid button{background-color:#ffeca9}
+.fresh #game[data-game="9"] #score{color:#7548a4}
+#root.gallery{background:#fff4de;min-height:100dvh}
+#root.gallery .collection{background:#fffffff2;border:2px solid #ffdda2}
+#root.gallery .summary{flex-wrap:wrap}
+#map .bookLaunch{background:#fff0bc;color:#733848;box-shadow:0 4px #d98448}
+#root #map{width:min(98%,930px);grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:640px){#root #map button{font-size:clamp(11px,3vw,15px);padding:4px 1px;gap:1px;flex-direction:column}}
+@media(max-height:520px) and (orientation:landscape){#root #map{width:114px;grid-template-columns:1fr}#root #map button{min-height:34px;padding:3px 4px;font-size:12px}}
+#app[data-land]{height:100%;background:transparent}
+#app[data-land] .num,#app[data-land] .screen:not(.hunt){background:#fffaf0eb;box-shadow:0 0 45px #38204236}
+#app[data-land] .num{max-width:min(880px,94vw);padding:clamp(10px,2vw,24px)}
+#app[data-land] .welcome{background:linear-gradient(120deg,#ffebaf,#ffe3ee);box-shadow:0 4px #f2b98a}
+#app[data-land] .welcome svg,#app[data-land] .qemoji{animation:starHop 2.8s infinite alternate}
+#app[data-land] .modes button{border-color:#fff;box-shadow:0 4px #decba7}
+#app[data-land] .topbar{background:#fff9eb}
+#app[data-land] .screen:not(.hunt):not(:has(canvas,.diff-status)) {max-width:min(1180px,96vw)}
+#app[data-land] .quiz-card{background:#fffef6;border:3px solid #ffcf7b}
+#app .yes,#app .found{animation:sproutT .3s ease-out}
+@keyframes sproutT{from{scale:.8}70%{scale:1.05}}
+@media(prefers-reduced-motion:reduce){.taleBg span,.lumi,.spread,.fresh #game,.fresh #game *,.pageSpark,#app[data-land] *{animation:none!important}}
+
+
+.toBook{display:inline-grid;place-items:center;flex:none}.toBook .lumi{width:clamp(33px,5vmin,53px)}
+.congrats .bookLink{display:inline-block;margin:6px;text-decoration:none}
+.congrats{max-height:94dvh;overflow:auto}
+#root.studio[data-land] #game:not(:empty){background:#fff9f0e8}
+#root[data-land] header h1{text-shadow:0 3px #fff,0 1px 8px #fff}
+#root.studio .tray label{background:#fff8eb;padding:3px 8px;border-radius:20px;justify-self:center}
+@media(max-width:540px){#root.studio .tray label{padding:3px}}
+
+
+@media(orientation:portrait) and (min-width:691px){
+ .spread{grid-template-columns:1fr;width:min(94vw,880px)}
+ .artPage,.textPage{min-height:0;padding:2.25vmin}
+ .artPage .lumi{width:min(15vh,24vw)}
+ .textPage p{max-width:96%}
+ .storybook{justify-content:space-evenly}
+}
+@media(min-width:620px) and (orientation:portrait){
+ .fresh #play{padding-top:3dvh}
+ .fresh #game{margin:3dvh auto;padding:3vmin}
+ .fresh #game .nursery{min-height:22dvh;align-items:center}
+ .fresh #game .nursery i{width:20vw;height:20vw}
+ .fresh #game .keys{max-width:94%}
+ .fresh #game .keys button{height:30dvh;font-size:3.4vw}
+ .fresh #game .cone{height:max(300px,33dvh)}
+ .fresh #game .opts button{min-height:10vw;font-size:4vw;min-width:10vw}
+ .fresh #game .scene{padding:3vmin}
+}
+#app[data-land] .quiz-card{background:transparent;border:0}
+#app[data-land] .screen:has(.quiz-card){background:none}
+#app[data-land] .qemoji{filter:drop-shadow(1px 4px 4px #245e9070);font-size:clamp(58px,15vmin,140px)}
+#app[data-land] .qtext{background:#fff9ec;border:4px solid white}
+#app[data-land] .quiz-card{justify-content:safe center}
+#app[data-land] .num .welcome{background:linear-gradient(90deg,#fff4d9fa,#ffffff9c),url(assets/tales.webp) 100% 95% / 200% 320%}
+#app[data-land] .num{background:linear-gradient(#fffbebeb,#fff1daf0)}
+#app[data-land] .screen:not(.hunt):has(.scroll){background:#fffae8dd}
+#app[data-land] .hunt .ttl{color:#45385a}
+#root .storyCue{display:flex;gap:12px;align-items:center;justify-content:center;margin:0 auto 1.7vmin;color:#422553;background:#fff6dded;border:2px solid #fff;border-radius:50px;padding:4px 19px;max-width:97%;font-size:clamp(16px,2.45vmin,28px);line-height:1.3}
+.storyCue small{display:block;color:#995435;font-size:.74em}
+@media(max-height:780px),(max-width:540px){#root .storyCue{display:none}}
+#root #pop .talePrize{max-width:100%}
+#pop:has(.talePrize){max-height:94dvh;overflow:auto}
+#root .taleBg,#app .taleBg{touch-action:auto}
+
+
+#root.fresh .burrows button{font-size:clamp(26px,7vmin,90px)}
+@media(min-width:620px) and (min-height:780px){
+#root.fresh .nursery i{width:min(19vmin,220px);height:auto}
+#root.fresh .nursery i:nth-child(2){width:min(23vmin,260px)}
+#root.fresh .storyCue{cursor:pointer}
+}
+@media(orientation:landscape) and (max-height:540px){.storybook{justify-content:flex-start}.textPage p{line-height:1.3}}
+

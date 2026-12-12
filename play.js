@@ -25,7 +25,7 @@ function shop(){
  pop.insertAdjacentHTML('beforeend','<p class="muted">'+names.filter((_,i)=>w.won[i]).map(n=>'🏅 '+n).join(' · ')+'</p>');pop.append(button('돌아가기',()=>pop.close(),'hot'))
 }
 pop.onclose=()=>{if($('#stars'))$('#stars').textContent='⭐ '+wallet().stars;if($('#hat'))$('#hat').textContent=wallet().hat}
-function start(i){if(i>=20&&i<26){location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
+function start(i){if(i>=20&&i<26){location.href='./?v=story1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
  if(location.hash==='#'+i)render();else location.hash=i}
 function home(){if(location.hash.startsWith('#house-')&&!list){location.hash='house';return}if(location.hash.startsWith('#town-')&&!list){location.hash='town';return}if(location.hash)location.hash='';else render()}
 function cottage(){
@@ -75,7 +75,7 @@ function town(){
  r.children[1].className='hot'
  return
  }
- let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];if(k>=20&&k<26)location.href='./?v=park1#'+['color','numbers','hangul','hidden','diff','quiz'][k-20];else location.hash='town-'+k},'')
+ let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];if(k>=20&&k<26)location.href='./?v=story1#'+['color','numbers','hangul','hidden','diff','quiz'][k-20];else location.hash='town-'+k},'')
  r.firstChild.className='hot'
  }
  import('./town.js?v=house3').then(m=>{if(n!==serial)return;scene=m.mount(host,visit,neighbors);clean=()=>scene.destroy();main();if(backAtHouse&&!neighbors)scene.atHome()}).catch(()=>{if(n===serial){host.innerHTML=neighbors?'<div class="big">🚓 ✉️ 📚<br>🍎 ⛪</div>':'<div class="big">🏫 🏛️ 🚒<br>🏡 🥐 🏥</div>';main()}})
@@ -86,6 +86,8 @@ function render(){
  backAtHouse=!!root.querySelector("#exitHouse")
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
+ delete root.dataset.land
+ if(/^#book(?:-\d+)?$/.test(location.hash)){list=false;SiaTales.book(root,names,start);return}
  if(location.hash==='#house'){cottage();return}
  if(location.hash==='#town'||location.hash==='#neighbors'){town();return}
  let link=location.hash.replace(/^#(?:town|house)-/,'#')
@@ -95,10 +97,12 @@ function render(){
  if(id>=0){
  root.insertAdjacentHTML('beforeend','<section id="play"><h2 aria-live="polite" id="say"></h2><div id="game"></div><div class="row"><button onclick="render()">↻ 다시 하기</button><button onclick="list=true;home()">전체 놀이</button></div></section>')
  games[id]();
+ if(root.classList.contains('studio'))SiaTales.scene(root,id)
  if(!root.classList.contains('studio')){
  if(!root.classList.contains('wild')){
  let theme=[3,13,17,19,30].includes(id)?'garden':[5,6,9,10,28,29,34].includes(id)?'peach':[15,31,33,35].includes(id)?'night':'azure'
  root.classList.add('fresh',theme)
+ SiaTales.scene(root,id);SiaTales.cue(id)
  }
  if(document.fullscreenEnabled){
  let fs=button('⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{nope('전체 화면을 열 수 없어요')}})
@@ -120,7 +124,7 @@ function render(){
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button></div>`)
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button></div>`)
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
@@ -149,7 +153,7 @@ function cheer(big=false){
 }
 
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`${art(23,115)}<h2>참 잘했어요!</h2><p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
@@ -577,13 +581,13 @@ function maze(){
 }
 function piano(){
  let notes='도레미파솔라시',song='도도솔솔라라솔파파미미레레도',idx=0
- let g=panel('반짝반짝 작은 별을 연주해요','<h2 id="score"></h2>'),r=row(g,[...notes],i=>{tone([262,294,330,349,392,440,494][i],.55);if(notes[i]===song[idx]){idx++;if(idx===song.length)win();else update()}})
+ let g=panel('반짝반짝 작은 별을 연주해요','<h2 id="score"></h2>'),r=row(g,[...notes],i=>{tone([262,294,330,349,392,440,494][i],.55);if(notes[i]===song[idx]){SiaTales.trail(r.children[i],"♫");idx++;if(idx===song.length)win();else update()}})
  r.className='keys';function update(){$('#score').innerHTML='<small>다음 음</small> '+song[idx]+'　'+idx+' / 14';Array.from(r.children).forEach((b,i)=>{b.style.background=['#ff9ca6','#ffc27d','#ffe382','#9cea9a','#85dffb','#92b4fb','#ccaffd'][i];b.style.outline=notes[i]===song[idx]?'4px solid #342391':'';b.style.zIndex=notes[i]===song[idx]?1:0})}update()
 }
 function farm(){
  let plots=get('plots',[0,0,0]),icons=['🟫','🌱','🌿','🥕','🧺'],tool=0
  function draw(){let g=panel('도구를 고르고 밭을 눌러요','<p>씨앗 → 물 → 햇빛 → 수확</p>')
- grid(g,3,plots.map(v=>icons[v]),i=>{if(plots[i]===4)return;if(plots[i]!==tool)return nope(['씨앗을 심어요','물을 주세요','햇빛이 필요해요','수확해요'][plots[i]]);plots[i]++;set('plots',plots);tone();draw();if(plots.every(v=>v===4)){set('plots',[0,0,0]);win('당근 세 개를 수확했어요!')}})
+ grid(g,3,plots.map(v=>icons[v]),i=>{if(plots[i]===4)return;if(plots[i]!==tool)return nope(['씨앗을 심어요','물을 주세요','햇빛이 필요해요','수확해요'][plots[i]]);SiaTales.trail(g.querySelectorAll(".grid button")[i],['🌱','💦','☀️','🥕'][tool]);plots[i]++;set('plots',plots);tone();draw();if(plots.every(v=>v===4)){set('plots',[0,0,0]);win('당근 세 개를 수확했어요!')}})
  row(g,['🌰','💧','☀️','🧺'],i=>{tool=i;draw()}).children[tool].className='on'}draw()
 }
 function blocks(){
@@ -659,7 +663,7 @@ function drums(){
  let pads=grid(g,2,icons,(i,b)=>{if(playing)return;flash(i);if(i!==track[idx]){idx=0;nope('다시 들어 봐요');play();return}
  if(++idx===track.length){if(track.length===(hard?6:4))win();else round()}})
  let playing=false
- function flash(i){let b=pads.children[i];tone(tones[i],.34);b.classList.add('lit');later(()=>b.classList.remove('lit'),310)}
+ function flash(i){let b=pads.children[i];SiaTales.trail(b,"♪");tone(tones[i],.34);b.classList.add('lit');later(()=>b.classList.remove('lit'),310)}
  function play(){playing=true;idx=0;g.firstChild.textContent='잘 들어요 · '+track.length+'번';track.forEach((i,k)=>later(()=>flash(i),550+k*620));later(()=>{playing=false;g.firstChild.textContent='이제 내 차례!'},track.length*620+450)}
  function round(){track.push(pick(seq(hard?4:3)));play()}
  g.append(button('다시 듣기',()=>{if(!playing)play()}));round()

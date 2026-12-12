@@ -134,14 +134,45 @@ function dino(){
  }draw()
 }
 function decorate(){
- let cake=id===2,room=id===11,opts=cake?['🍓🍒🫐🍋','🌸🍫🍭🍪','🕯️🎀💝🌈']:room?['🛋️🛏️🪑🛁','🪴🧸💐🐈','🖼️🪞🕰️🪟']:['👑🎀👒🎓','👗🥻👘🩰','👜💐🪄☂️']
- let values=get('design'+id,['','','']),g=panel(cake?'케이크에 장식 세 가지를 올려요':room?'가구와 소품으로 방을 꾸며요':'모자와 옷, 소품을 골라요','<canvas style="width:min(100%,350px);margin:auto;border-radius:22px" width="660" height="450"></canvas>')
- let cv=g.querySelector('canvas'),c=cv.getContext('2d')
- function draw(){c.fillStyle=room?'#ffe6dc':'#ffe4f4';c.fillRect(0,0,660,450);c.fillStyle=room?'#e6bb94':'#fff6dd';c.fillRect(0,326,660,124)
- function emoji(s,x,y,size){c.textAlign='center';c.font=size+'px system-ui';c.fillText(s,x,y)}
+ function emoji(s,x,y,size){c.save();c.textAlign='center';c.font=size+'px system-ui';c.fillText(s,x,y);c.restore()}
+ const cake=id===2,room=id===11,dress=id===4
+ const opts=cake?[['🍓','🍒','🫐','🍋'],['🌸','🍫','🍭','🍪'],['🕯️','🎀','💝','🌈']]:room?[['🛋️','🛏️','🪑','🛁'],['🪴','🧸','💐','🐈'],['🖼️','🪞','🕰️','🪟']]:[['👑','🎀','👒','🎓'],['👗','🥻','👘','🩰'],['👜','💐','🪄','☂️']]
+ const labels=cake?['과일','장식','맨 위']:room?['가구','소품','벽 장식']:['머리','옷','소품']
+ const key='design'+id,positionsKey=key+'Positions'
+ const original=cake?[[205,198,84],[443,277,83],[330,84,110]]:room?[[260,311,212],[516,335,119],[329,93,130]]:[[330,60,104],[330,276,182],[436,250,99]]
+ let values=get(key,['','','']),pos=get(positionsKey,original.map(v=>v.slice())),drag=null,lastTap=0
+ const g=panel(dress?'옷을 공주에게 끌어 놓거나 눌러 보세요':room?'가구를 방 안으로 끌어 놓으세요':'장식을 케이크에 끌어 놓으세요','<div class="stage"><canvas></canvas></div><div class="tray"></div>')
+ root.classList.add('studio')
+ const stage=g.firstChild,tray=g.lastChild,cv=stage.firstChild,c=cv.getContext('2d'),tools=$('#play>.row'),header=$('header')
+ let scale=1,dx=0,dy=0
+ cv.setAttribute('aria-label',names[id]+' 꾸미기 화면')
+ function save(){set(key,values);set(positionsKey,pos)}
+ function refresh(){
+ let r=stage.getBoundingClientRect(),ratio=Math.min(2,2048/Math.max(r.width,r.height))
+ if(!r.width||!r.height)return
+ cv.width=Math.round(r.width*ratio);cv.height=Math.round(r.height*ratio)
+ scale=Math.min(cv.width/(dress?460:660),cv.height/450)
+ dx=cv.width/2-330*scale;dy=cv.height/2-225*scale
+ draw()
+ }
+ function draw(){
+ c.setTransform(1,0,0,1,0,0)
+ let gradient=c.createLinearGradient(0,0,0,cv.height);gradient.addColorStop(0,room?'#ffefdb':'#ffe1ef');gradient.addColorStop(1,room?'#dca282':'#ffeff9')
+ c.fillStyle=gradient;c.fillRect(0,0,cv.width,cv.height)
+ c.setTransform(scale,0,0,scale,dx,dy)
+ let left=-dx/scale,right=660-left,top=-dy/scale,bottom=450-top
+ function icon(s,x,y,size){
+ c.save();c.font=size+'px system-ui';c.textAlign='center';c.textBaseline='middle'
+ let m=c.measureText(s),actual=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent
+ let f=Math.min(1,size/(actual||size),size/(m.width||size))
+ c.translate(x,y);c.scale(f,f);c.fillText(s,0,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);c.restore()}
+ function path(d,color){c.fillStyle=color;c.fill(new Path2D(d))}
+ function grad(x,y,w,h,a,b){let v=c.createLinearGradient(x,y,x+w,y+h);v.addColorStop(0,a);v.addColorStop(1,b);return v}
+
  function box(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
  function oval(x,y,w,h,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,w,h,0,0,Math.PI*2);c.fill()}
  if(room){
+ box(left,top,right-left,bottom-top,0,"#ffe6dc");box(left,326,right-left,bottom-326,0,"#e6bb94")
  for(let x=0;x<660;x+=44)box(x,0,21,326,0,'#ffefd9')
  box(0,310,660,18,0,'#fffaf3')
  for(let y=331;y<450;y+=38)box(0,y,660,3,0,'#dca680')
@@ -151,7 +182,8 @@ function decorate(){
  box(107,42,9,169,0,'white');box(47,117,130,9,0,'white')
  box(457,182,174,14,7,'#b77c54');emoji('📚',582,181,55);emoji('🌵',501,180,61)
  box(236,17,185,151,9,'#d99473');box(245,26,167,133,4,'#fffdf2')
- }else{
+ }else if(cake){
+ box(left,326,right-left,bottom-326,0,'#fff6dd')
  for(let i=0;i<14;i++){let x=i*52;oval(x,10,30,41,i%2?'#fd9db8':'#fff8e1')}
  for(let x of [66,586]){emoji('✨',x,107,55);emoji('✨',x+12,238,37)}
  oval(330,383,275,43,'#f3b5ad')
@@ -164,13 +196,148 @@ function decorate(){
  for(let k=0;k<12;k++){oval(x+(k+.5)*w/12,y+16,w/24,15+(k%3)*4,'#fffdf5');oval(x+(k+.5)*w/12,y+2,5,5,['#fc6e90','#82cdb2','#f7be46'][k%3])}
  }}
  
- else if(!room){box(290,285,27,94,13,'#ffc996');box(345,285,27,94,13,'#ffc996');oval(302,387,28,16,'#e34587');oval(357,387,28,16,'#e34587');box(275,185,110,116,26,'#baa2fb');oval(247,237,20,20,'#ffd4aa');oval(413,237,20,20,'#ffd4aa');emoji('👧',330,191,146)}
- let pos=cake?[[205,225,84],[443,302,83],[330,132,110]]:room?[[260,385,223],[516,374,119],[329,150,135]]:[[330,104,111],[330,352,191],[474,277,100]]
- values.forEach((v,i)=>emoji(v,...pos[i]));set('design'+id,values)}
- draw()
- opts.forEach((s,j)=>row(g,[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(s)].map(a=>a.segment),(i,b)=>{values[j]=b.textContent;draw();tone()}))
- let a=document.createElement('a');a.download=names[id]+'.png';a.textContent='그림 저장';a.onclick=()=>a.href=cv.toDataURL();g.append(a,button('완성!',()=>values.every(Boolean)?win():nope('줄마다 하나씩 골라요'),'hot'))
+ if(dress){
+ const skin='#ffcfaa',hair='#69373c'
+ box(left,top,right-left,bottom-top,0,grad(0,top,0,bottom-top,'#ffcfdf','#fff6e6'))
+ box(left,345,right-left,bottom-345,0,'#ffe6d6')
+ for(let s of [-1,1]){
+ c.save();c.translate(s===-1?left:right,top);c.scale(-s,1)
+ path('M0 0H139 Q122 107 51 195 Q75 264 92 390 H0Z',grad(0,0,102,0,'#de5c90','#ff9db3'))
+ path('M12 0H87 Q82 116 29 195 Q57 270 58 390 H17Z','#ffffff26')
+ box(-7,183,67,22,9,'#ffbd55');oval(57,194,11,11,'#ffeb86');c.restore()
+ }
+ for(let x=left+5;x<right+45;x+=48)oval(x,top-3,26,26,(Math.round((x-left-5)/48)%2)?'#fff7e2':'#ffadc4')
+ oval(330,391,Math.min(228,(right-left)*.45),38,'#efa6b4');oval(330,387,Math.min(217,(right-left)*.43),32,'#fff4d3')
+ oval(330,389,94,12,'#df8d9155')
+ for(let s of [-1,1]){
+ let x=330+s*Math.min(172,(right-left)*.30)
+ icon('✨',x,114,38);icon('✨',x+s*24,285,28)
+ oval(330+s*75,172,39,71,hair);oval(330+s*85,215,36,35,hair)
+ }
+ oval(330,143,90,93,hair)
+ for(let s of [-1,1]){
+ let x=330+s*24
+ box(x-12,284,24,103,12,skin)
+ box(x-12,342,24,44,9,'#fff7eb')
+ oval(x+s*4,383,23,13,'#bf3770');oval(x+s*4,380,22,11,'#f05c90')
+ c.save();c.translate(330+s*32,220);c.rotate(-s*.74);box(-10,-5,20,78,10,skin);oval(0,71,13,14,skin);c.restore()
+ }
+ box(312,190,36,46,13,skin)
+ path('M287 218 Q330 197 373 218 L363 257 Q385 277 399 311 Q330 333 261 311 Q275 276 297 257 Z','#b996ed')
+ for(let s of [-1,1])oval(330+s*39,225,21,18,'#cda5fa')
+ box(294,251,72,12,5,'#ffdd84')
+ function gown(k,x,y){
+ c.save();c.translate(x-330,y-276)
+ let [a,b,trim]=[['#90efff','#346cdc','#ffe59a'],['#abed91','#149986','#ffbe54'],['#9cdbff','#3c67c3','#ffc252'],['#ffb8da','#e34491','#fff3d2']][k]
+ let cloth=grad(272,219,98,142,a,b)
+ if(k===2){
+ path('M290 212L255 223L229 304L277 326L294 261L282 367Q330 381 378 367L366 261L383 326L431 304L405 223L370 212Z',cloth)
+ for(let s of [-1,1]){icon('🌸',330+s*65,276,21);icon('🌸',330+s*22,330,17)}
+ }else{
+ for(let s of [-1,1])oval(330+s*45,227,23,22,a)
+ let w=k===1?81:k===3?110:100
+ path(`M286 216Q330 199 374 216L365 262 Q${330+w-6} 304 ${330+w} 348Q330 389 ${330-w} 348Q${330-w+6} 304 295 262Z`,cloth)
+ path('M319 266Q305 312 286 354Q330 373 374 354Q355 312 341 266Z','#ffffff38')
+ for(let s of [-1,1]){icon(k===3?'🌸':'✨',330+s*53,330,20);icon('✨',330+s*30,303,13)}
+ }
+ if(k===1||k===2){path('M283 214L300 208L368 257L350 269Z',trim);path('M374 215L364 209L293 259L304 270Z','#fff4d9')}
+ box(292,252,76,k===2?25:12,6,trim);oval(330,259,9,9,'#f66598')
+ if(k===3){for(let s of [-1,1]){oval(330+s*28,380,22,12,'#ff83ae');icon('🎀',330+s*27,372,22)}}
+ c.restore()
+ }
+ if(values[1])gown(Math.max(0,opts[1].indexOf(values[1])),pos[1][0],pos[1][1])
+ for(let s of [-1,1])oval(330+s*78,153,15,18,skin)
+ oval(330,142,81,73,grad(330,72,0,145,'#ffe7bd','#ffc39f'))
+ path('M246 147C238 15 425 19 415 147 Q384 132 366 91 Q330 130 273 122L255 152Z',hair)
+ path('M264 106Q286 58 352 77Q300 79 264 106','#a05c55')
+ for(let s of [-1,1]){
+ let x=330+s*33
+ oval(x,152,10,14,'#472538');oval(x-3,147,3.7,4,'white');oval(x+s*17,173,12,7,'#ff9793')
+ oval(330+s*82,170,5,7,'#ffdf50')
+ }
+ path('M317 177Q330 183 343 177Q330 201 317 177','#a43e59')
+ if(values[0])icon(values[0],pos[0][0],pos[0][1],104)
+ if(values[2])icon(values[2],pos[2][0],pos[2][1],99)
+ }else values.forEach((v,i)=>{if(v)icon(v,...pos[i])})
+ }
+
+ function point(e){
+ let r=cv.getBoundingClientRect()
+ return [(cv.width*(e.clientX-r.left)/r.width-dx)/scale,(cv.height*(e.clientY-r.top)/r.height-dy)/scale]
+ }
+ function update(){
+ tray.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',values[b.dataset.slot]===b.textContent))
+ save();draw()
+ }
+ function apply(i,v,x,y,free=false){
+ let [ax,ay,size]=original[i]
+ if(x==null||y==null){x=ax;y=ay}
+ const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
+ if(dress){
+ if(!free&&Math.abs(x-330)<116){x=ax;y=ay}
+ if(i===0){x=clamp(x,282,378);y=clamp(y,51,80)}
+ if(i===1){x=clamp(x,314,346);y=clamp(y,267,286)}
+ if(i===2){if(!free&&Math.abs(x-330)>112&&Math.abs(y-250)<72){x=x<330?224:436;y=250}
+ if(Math.abs(x-330)<105&&y<248)y=248}
+ }
+ let pad=size*.5
+ x=clamp(x,pad,660-pad);y=clamp(y,pad,450-pad)
+ if(dress&&i===2)x=clamp(x,151,509)
+ pos[i]=[x,y,size];values[i]=v;update();tone(505+i*100)
+ }
+ function begin(e,i,v,free){
+ if(busy||drag||!e.isPrimary||e.button!==0)return
+ let target=e.currentTarget
+ target.setPointerCapture(e.pointerId)
+ let [x,y]=point(e)
+ drag={i,v,free,target,pid:e.pointerId,x:e.clientX,y:e.clientY,ox:free?pos[i][0]-x:0,oy:free?pos[i][1]-y:0}
+ }
+ function inside(e){let r=cv.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
+ function move(e){
+ if(!drag||drag.pid!==e.pointerId)return
+ let d=drag
+ if(!d.ghost&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<6)return
+ if(!d.ghost){let ghost=document.createElement('div');ghost.className='fitGhost';ghost.textContent=d.v;document.body.append(ghost);d.ghost=ghost}
+ d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'
+ stage.classList.toggle('over',inside(e))
+ }
+ function cancel(e){
+ if(!drag||e&&drag.pid!==e.pointerId)return
+ drag.ghost?.remove();stage.classList.remove('over');drag=null
+ }
+ function finish(e){
+ if(!drag||drag.pid!==e.pointerId)return
+ let d=drag;cancel()
+ if(d.ghost){lastTap=performance.now()+380
+ if(inside(e)){let [x,y]=point(e);apply(d.i,d.v,x+d.ox,y+d.oy,d.free)}}
+ }
+ function bind(b){
+ b.addEventListener('pointermove',move);b.addEventListener('pointerup',finish)
+ b.addEventListener('pointercancel',cancel);b.addEventListener('lostpointercapture',cancel)
+ b.oncontextmenu=e=>e.preventDefault()
+ }
+ cv.onpointerdown=e=>{
+ let [x,y]=point(e)
+ for(let i of [2,0,1]){let [px,py,size]=pos[i];if(values[i]&&Math.abs(x-px)<size*.57&&Math.abs(y-py)<size*.57){begin(e,i,values[i],true);break}}
+ };bind(cv)
+ opts.forEach((items,i)=>{
+ let line=row(tray,items,(j,b)=>{if(performance.now()>lastTap)apply(i,items[j])})
+ for(let b of line.children){b.dataset.slot=i;b.setAttribute('aria-label',labels[i]+' '+b.textContent);b.onpointerdown=e=>{lastTap=0;begin(e,i,b.textContent,false)};bind(b)}
+ let lab=document.createElement('label');lab.textContent=labels[i];line.prepend(lab)
+ })
+ const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){values=['','',''];pos=original.map(v=>v.slice());update()}}
+ const a=document.createElement('a');a.download=names[id]+'.png';a.textContent='그림 저장';a.onclick=()=>a.href=cv.toDataURL('image/png')
+ tools.className='tools';tools.append(a,button('완성!',()=>values.every(Boolean)?win():nope('줄마다 하나씩 골라요'),'hot'))
+ let fs=button('전체 화면',async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{nope('이 브라우저에서는 전체 화면을 열 수 없어요')}
+ })
+ function state(){fs.textContent=document.fullscreenElement?'화면 복귀':'전체 화면'}
+ if(document.fullscreenEnabled){header.append(fs);fs.id='expand';state();document.addEventListener('fullscreenchange',state)}
+ let ro=new ResizeObserver(refresh);ro.observe(stage);refresh();update()
+ clean=()=>{cancel();ro.disconnect();document.removeEventListener('fullscreenchange',state)}
 }
+
 function market(){
  let pizza=id===10,pool=pizza?['🍍','🍅','🫑','🍄','🧀','🥓']:['🍎','🍌','🥕','🥛','🍇','🍞'],order=mix(pool).slice(0,3),bag=[],price=pick([3,4,5]),paid=0
  function draw(){let g=panel(pizza?'주문한 재료를 피자에 올려요':'목록에 있는 물건을 담아요',`<h2>${pizza?'주문':'목록'}　${order.join(' ')}</h2><div class="scene">${art(id,135)}<h2>${bag.join(' ')||'⬜ ⬜ ⬜'}</h2></div>`)

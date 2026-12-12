@@ -158,6 +158,49 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 }
 #street{display:flex;gap:6px;margin:4px auto}#street button{min-height:41px;padding:7px 18px;font-size:15px}
 @media(max-height:520px) and (orientation:landscape){#root.town{grid-template-rows:55px auto 1fr}#street{grid-column:2;grid-row:2;flex-direction:column}#village{grid-column:1;grid-row:2/4}#townCtl{grid-column:2;grid-row:3}}
+#root.studio{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+.studio header{max-width:none;margin:0;grid-template-columns:auto 1fr auto auto auto;padding:clamp(5px,1dvh,13px) 2vw;gap:7px}
+.studio header h1{font-size:clamp(19px,3.9vmin,38px);margin:0}
+.studio header button{height:clamp(40px,5dvh,59px);padding:4px 13px;font-size:clamp(15px,2.1vmin,22px)}
+.studio #expand{font-size:clamp(14px,2vmin,19px)}
+.studio #play{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:none;width:100%;height:100%;margin:0;padding:0 1.5vw clamp(7px,1.4dvh,16px);gap:clamp(5px,.85dvh,14px);min-height:0}
+.studio #say{margin:0 auto;align-self:center;padding:6px 18px;min-height:0;font-size:clamp(15px,2.45vmin,25px)}
+.studio #say:after{display:none}
+.studio #game{display:grid;grid-template-rows:minmax(0,1fr) clamp(165px,29dvh,44vw);grid-template-columns:minmax(0,1fr);margin:0;min-height:0;gap:clamp(7px,1.45vmin,18px);padding:clamp(7px,1.3vmin,18px);border-radius:clamp(20px,3.4vw,38px);background:linear-gradient(155deg,#fff9fc,#ecedff);border:3px solid white}
+.studio #game .stage{position:relative;overflow:hidden;border-radius:clamp(14px,2.4vmin,30px);box-shadow:0 0 0 2px white;background:#ffebf4;min-height:0}
+.studio #game .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage.over:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 5px #9a72ff}
+.studio .tray{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(6px,1.35vmin,19px);padding-bottom:4px;min-height:0}
+.studio #game .tray .row{margin:0;display:grid;grid-template-columns:16% repeat(4,minmax(0,1fr));gap:clamp(5px,1.2vmin,16px);min-height:0}
+.tray label{font-size:clamp(13px,2.35vmin,25px);color:#56427e;font-weight:900}
+.studio #game .tray button{position:relative;width:100%;height:100%;min-width:0;min-height:0;font-size:clamp(27px,min(6.7vmin,6.1dvh),88px);padding:0;line-height:1;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid white;background:white;border-radius:clamp(12px,2.4vmin,26px);box-shadow:0 3px 0 #c8c6e6}
+.studio #game .tray button[aria-pressed=true]{background:#fff2cc;border:3px solid #efa532;box-shadow:0 3px #eaab47}
+.tray button[aria-pressed=true]:after{content:'✓';position:absolute;right:0;top:0;border-radius:50%;font-size:clamp(12px,1.9vmin,20px);color:white;background:#15876d;line-height:1.4;width:1.4em}
+.studio #play>.tools{display:flex;gap:clamp(4px,1.2vw,14px);margin:4px auto 0;max-width:100%;align-items:center;justify-content:center}
+.studio .tools>*{font-size:clamp(14px,2.2vmin,23px);padding:6px clamp(8px,2vw,25px);display:grid;place-items:center;min-height:clamp(40px,5.6dvh,68px);white-space:nowrap;border-radius:30px}
+.studio .tools .hot{min-width:18vw}.studio .tools a{background:#fff0bc}
+.fitGhost{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-85%);filter:drop-shadow(0 5px 7px #70379555);font-size:clamp(46px,10vmin,100px);line-height:1.18}
+@media(min-aspect-ratio: 11/10){
+.studio #game{grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:minmax(0,1fr)}
+.studio #game .tray .row{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr);height:100%;gap:clamp(4px,1vmin,12px)}
+.tray label{grid-column:1/-1}
+.studio #game .tray button{font-size:clamp(25px,min(5vw,7.6vmin),88px);max-height:16dvh}
+.studio #play{padding-left:1vw;padding-right:1vw}
+}
+@media(max-width:540px){
+.studio header{gap:4px}.studio header button,.studio #expand{padding:3px 7px;font-size:13px;min-width:34px}.studio header h1{font-size:clamp(15px,4.25vw,19px)}
+.studio #game{grid-template-rows:minmax(0,1fr) min(30dvh,55vw);border-width:2px}
+.studio #game .tray button{font-size:min(8vw,5.5dvh)}
+.studio .tools>*{font-size:13px;padding:6px 8px}
+.studio #say{font-size:14px;padding:5px 8px}
+}
+@media(max-height:510px) and (orientation:landscape){
+.studio header{padding:4px 1vw}.studio header button,.studio .tools>*{height:34px;min-height:34px;font-size:13px;padding:3px 10px}
+.studio #play{gap:4px}.studio #say{font-size:13px;padding:2px 9px}.studio #game{padding:4px;border-width:1px}
+.studio #game .tray .row{gap:4px}.tray label{font-size:12px}
+.studio #game .tray button{font-size:clamp(20px,7vmin,33px)}
+}
+@media(max-width:350px){.studio .tools>*{padding:4px 6px;font-size:12px}.studio header h1{font-size:14px}}
 </style>
 <body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="play.js?v=neighbors"></script></body></html>
+<script src="shared.js"></script><script src="play.js?v=dress2"></script></body></html>

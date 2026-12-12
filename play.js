@@ -94,7 +94,18 @@ function render(){
  root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">🏠</a>':(location.hash.startsWith('#house-')?'<button onclick="home()">‹ 시아네 집</button>':location.hash.startsWith('#town-')?'<button onclick="home()">‹ 마을</button>':'<button onclick="home()">‹ 동산</button>')}<h1>${id<0?'<b>시아</b>의 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
  if(id>=0){
  root.insertAdjacentHTML('beforeend','<section id="play"><h2 aria-live="polite" id="say"></h2><div id="game"></div><div class="row"><button onclick="render()">↻ 다시 하기</button><button onclick="list=true;home()">전체 놀이</button></div></section>')
- games[id]();return}
+ games[id]();
+ if(!root.classList.contains('studio')){
+ if(!root.classList.contains('wild')){
+ let theme=[3,13,17,19,30].includes(id)?'garden':[5,6,9,10,28,29,34].includes(id)?'peach':[15,31,33,35].includes(id)?'night':'azure'
+ root.classList.add('fresh',theme)
+ }
+ if(document.fullscreenEnabled){
+ let fs=button('⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{nope('전체 화면을 열 수 없어요')}})
+ fs.title='전체 화면 전환';fs.setAttribute('aria-label',fs.title);$('header').append(fs)
+ }
+ }
+ return}
  let nav=document.createElement('nav');root.append(nav)
  const tags=['🦕','🎨','🧩','🎈','🌟','🎡','🚀'];zoneNames.forEach((n,i)=>nav.append(button('<span aria-hidden="true">'+tags[i]+'</span>'+n,()=>{zone=i;set('zone36',i);list=false;render()},!list&&zone===i?'on':'')))
  nav.append(button('<span>⚡</span>'+(hard?'도전':'쉬움'),()=>{hard=!hard;set('challenge',hard);tone();render()},hard?'hot':''))
@@ -430,19 +441,126 @@ function market(){
 }
 function clinic(){
  let patients=mix(['🐶','🐱','🐰']),step=0
- function draw(){let g=panel(['체온을 재 주세요','다친 발에 밴드를 붙여요','물을 주세요'][step],`<div class="scene big">${patients[0]} ${['🌡️','🩹','💧'][step]}</div><p>돌본 동물 ${3-patients.length} / 3</p>`)
+ function draw(){let g=panel(['체온을 재 주세요','다친 발에 밴드를 붙여요','물을 주세요'][step],`<div class="scene big"><span class="patient">${patients[0]}</span> ${['🌡️','🩹','💧'][step]}</div><p>돌본 동물 ${3-patients.length} / 3</p>`)
  row(g,mix(['🌡️','🩹','💧','🧸']),(i,b)=>{if(b.textContent!==['🌡️','🩹','💧'][step])return nope('그림과 같은 도구를 골라요');cheer();tone();if(++step===3){step=0;patients.shift()}patients.length?draw():win('모두 건강해졌어요!')})}draw()
 }
-function catchGame(){
- let fish=id===7,ball=id===18,fire=id===16,count=0,colors=['#ef4458','#337add','#a144d2','#1da268'],words=['빨간','파란','보라','초록']
- let pool=fish?['🐠','🐟','🐡','🦀','🐙','🐳']:ball?seq(9).map(i=>i+1):fire?['🔥','🐱','🔥','🐶','🔥','🐰','🔥','🏠','🏠']:seq(4)
- let items=mix(pool),goal=fish?mix(pool):ball?pool:fire?Array(4).fill('🔥').concat(['🐱','🐶','🐰']):mix(pool)
- function draw(){let target=goal[count],g=panel(fish?'같은 바다 친구를 낚아요':ball?'숫자 순서대로 풍선을 터뜨려요':fire?(count<4?'불을 모두 꺼요':'동물을 구해요'):words[target]+' 나비를 잡아요',`<h2>${id===12?words[target]:target}　·　${count} / ${goal.length}</h2>`)
- let r=grid(g,id===12?2:3,items.map(v=>v===null?'✓':ball?'🎈'+v:id===12?`<svg width="90" height="80" viewBox="0 0 90 80" fill="${colors[v]}"><path d="M45 39C-10 -40 -6 50 25 44C-3 74 30 90 45 52C61 90 93 74 65 44C96 50 100 -40 45 39"/><path stroke="#423056" stroke-width="5" d="M45 29v32"/></svg>`:v),i=>{if(items[i]!==target)return nope('위에 나온 그림을 찾아요');cheer();items[i]=null;tone(450+count*60);if(++count===goal.length)win();else draw()})
- Array.from(r.children).forEach((b,i)=>{b.disabled=items[i]===null;b.style.background=fish?'#b3e8fa':fire?'#ffdfb3':'white';if(!b.disabled&&!fire){b.classList.add('moving');b.style.animationDelay=-i*.35+'s'}if(ball)b.style.fontSize='26px'})
- }draw()
+const wingTones=[['#8b1433','#fb2147','#ff9d76'],['#12256e','#1559ef','#66edff'],['#501483','#9631ec','#f9aaff'],['#00563a','#00b865','#b3fc65']]
+function skipper(n,key){
+ let [rim,tint,shine]=wingTones[n]
+ let wing=`<path d="M57 49C39 5 2 0 4 19Q4 43 27 51C2 69 26 107 48 80Q58 69 57 49" fill="url(#${key})" stroke="${rim}" stroke-width="4"/>
+ <path d="M55 55Q14 53 11 19Q40 22 55 55M52 58Q50 81 28 83Q22 61 52 58" fill="${shine}" opacity=".64"/>
+ <path d="M56 53Q31 43 20 27M55 54Q30 54 17 41M54 57L32 76" fill="none" stroke="${rim}" opacity=".45" stroke-width="2"/>
+ <g fill="ivory"><circle cx="12" cy="17" r="4"/><circle cx="22" cy="19" r="3"/><circle cx="16" cy="30" r="2"/><circle cx="30" cy="73" r="5"/><circle cx="39" cy="78" r="2.5"/></g>`
+ return `<svg viewBox="0 0 120 100" aria-hidden="true"><defs><radialGradient id="${key}" cx="60%" cy="60%" r="72%"><stop stop-color="${shine}"/><stop offset=".57" stop-color="${tint}"/><stop offset="1" stop-color="${rim}"/></radialGradient></defs>
+ <g class="flap">${wing}<g transform="translate(120 0) scale(-1 1)">${wing}</g></g>
+ <g fill="#382341"><path d="M58 41Q55 19 46 18M62 41Q65 19 74 18" stroke="#382341" stroke-width="2.4" fill="none"/>
+ <circle cx="46" cy="18" r="3"/><circle cx="74" cy="18" r="3"/><ellipse cx="60" cy="59" rx="6" ry="20"/><circle cx="60" cy="40" r="10"/></g>
+ <circle cx="56" cy="38" r="2" fill="white"/><circle cx="64" cy="38" r="2" fill="white"/></svg>`
 }
-
+function blossom(i){
+ let col=['#fff8dc','#ff95b2','#ffcb40','#fff9da'][i%4]
+ return `<svg viewBox="0 0 100 124" aria-hidden="true"><path d="M51 115Q49 84 52 47" stroke="#448424" stroke-width="6" fill="none"/>
+ <path d="M50 108Q15 108 9 76Q44 75 50 108M52 100Q58 69 94 72Q84 97 52 100" fill="#67bf33" stroke="#307e29" stroke-width="3"/>
+ ${seq(9).map(j=>`<ellipse cx="50" cy="24" rx="12" ry="23" transform="rotate(${j*40} 50 46)" fill="${col}" stroke="#ffaa5c" stroke-width="1.4"/>`).join('')}
+ <circle cx="50" cy="46" r="18" fill="#ee9223"/><circle cx="50" cy="43" r="16" fill="#ffce22"/><ellipse cx="46" cy="36" rx="7" ry="4" fill="#fff39e"/></svg>`
+}
+function catchGame(){
+ const forest=id===12,sea=id===7,sky=id===18,kind=forest?'forest':sea?'reef':sky?'clouds':'rescue'
+ const words=['빨간','파란','보라','초록'],animals=['🐠','🐟','🐡','🦀','🐙','🐳'],labels=['열대어','물고기','복어','게','문어','고래']
+ const pool=forest?seq(4):sea?animals:sky?seq(9).map(i=>i+1):['🔥','🐱','🔥','🐶','🔥','🐰','🔥','🏠','🏠']
+ const items=mix(pool),goals=forest||sea?mix(pool):sky?pool:['🔥','🔥','🔥','🔥','🐱','🐶','🐰']
+ let count=0,clock=0,frame,last=0,waiting=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches,paused=still
+ const name=v=>forest?words[v]+' 나비':sea?labels[animals.indexOf(v)]:sky?v+'번 풍선':({'🔥':'불','🐱':'고양이','🐶':'강아지','🐰':'토끼','🏠':'집'})[v]
+ const prompt=v=>forest?name(v)+'를 잡아요':sea?'같은 바다 친구를 찾아요':sky?v+'번 풍선을 터뜨려요':v==='🔥'?'불을 모두 꺼요':name(v)+' 친구를 구해요'
+ const g=panel(prompt(goals[0]),'<div class="field"></div>'),field=g.firstChild,tools=$('#play>.row')
+ root.classList.add('wild',kind)
+ const score=document.createElement('div');score.className='trail';g.prepend(score)
+ let motion=button('',()=>{paused=!paused;motionLabel()})
+ function motionLabel(){motion.textContent=paused?'▶ 움직이기':'Ⅱ 멈추기';root.classList.toggle('rest',paused)}
+ motionLabel()
+ if(kind!=='rescue')tools.prepend(motion)
+ const guide=button('💡 힌트',hint);tools.append(guide)
+ function add(cls,x,y,html){
+ let d=document.createElement('div');d.className=cls;d.style.left=x+'%';d.style.top=y+'%';d.innerHTML=html;d.setAttribute('aria-hidden','true');field.append(d);return d
+ }
+ if(sea||forest)for(let i=0;i<22;i++){let b=add('mote',Math.random()*98,Math.random()*95,'');b.style.animationDelay=-Math.random()*9+'s'}
+ if(sea)for(let i=0;i<12;i++)add('kelp',i*9,102,'🌿')
+ if(sky)for(let i=0;i<5;i++)add('puff',10+i*18,10+(i*41)%80,'☁️').style.animationDelay=-i*3+'s'
+ const stops=[[20,26],[47,19],[78,26],[84,53],[72,77],[48,71],[19,78],[13,48]]
+ if(forest)stops.forEach(([x,y],i)=>add('bloom',x,y+6,blossom(i)).style.animationDelay=-i*.45+'s')
+ const targets=items.map((v,i)=>{
+ const b=button('',()=>select(v,b),'critter')
+ b.setAttribute('aria-label',name(v));b.draggable=false
+ if(forest)b.innerHTML=skipper(v,'wing'+i)
+ else if(sky)b.innerHTML=`<span style="--rubber:${['#e83a68','#196ada','#993fd5','#139368','#f26925'][i%5]}">${v}</span>`
+ else b.innerHTML='<span>'+v+'</span>'
+ if(kind==='rescue'){b.classList.add(v==='🔥'?'flame':'cabin');if(v==='🏠'){b.disabled=true;b.tabIndex=-1}}
+ b.style.setProperty('--delay',-i*.37+'s')
+ field.append(b)
+ b.onpointerdown=e=>{if(!busy){b.setPointerCapture(e.pointerId);b.classList.add('hold')}}
+ b.onlostpointercapture=()=>b.classList.remove('hold')
+ return b
+ })
+ function hint(){
+ const b=targets.find((b,i)=>!b.disabled&&items[i]===goals[count])
+ if(!b)return
+ b.classList.add('guide');clearTimeout(b.timer);b.timer=setTimeout(()=>b.classList.remove('guide'),2200);waiting=clock
+ }
+ function status(){
+ let v=goals[count],msg=prompt(v)
+ if(count){spokenHint=msg;$('#say').textContent=msg;say(msg)}
+ score.innerHTML=`<div class="sample">${forest?skipper(v,'ask'):'<span>'+v+'</span>'}</div><div class="beads">${goals.map((a,i)=>`<b class="${i<count?'done':''}">${i<count?'★':''}</b>`).join('')}</div><strong>${count} / ${goals.length}</strong>`
+ waiting=clock
+ }
+ function select(v,b){
+ if(b.disabled||busy)return
+ if(v!==goals[count]){
+ tone(245);hint();say(prompt(goals[count]))
+ if(!paused)b.animate([{translate:'-5px'},{translate:'5px'},{translate:'0'}],{duration:220})
+ return
+ }
+ b.disabled=true;b.classList.remove('guide');b.classList.add('caught')
+ if(kind==='rescue')b.innerHTML=v==='🔥'?'💦':'❤️'
+ if(sea)b.innerHTML='🫧'
+ if(sky)b.innerHTML='💥'
+ tone(540+count*55);count++
+ if(count===goals.length){score.innerHTML='⭐ '+count+' / '+count;win();return}
+ cheer();status()
+ }
+ function place(t){
+ for(let i=0;i<targets.length;i++){
+ let b=targets[i]
+ if(b.disabled&&b.classList.contains('caught')||b.classList.contains('hold'))continue
+ let x,y,a=0
+ if(forest){
+ let p=t/(hard?3.25:5.6)+2*i+.15*Math.sin(i*4),k=Math.floor(p)%8,f=p%1,u=Math.min(1,f/.62),s=u*u*(3-2*u),lift=Math.sin(s*Math.PI)
+ let [X,Y]=stops[k],[xx,yy]=stops[(k+1)%8]
+ x=X+(xx-X)*s+lift*3*Math.sin(t*2+i);y=Y+(yy-Y)*s-6.5*lift+Math.sin(t*3+i)*.75
+ a=(xx-X)*lift*1.25+Math.sin(t*2+i)*6
+ b.classList.toggle('land',u===1)
+ }else if(sea){
+ x=26+48*(i%2)+13*Math.sin(t*.52+i*2);y=18+32*Math.floor(i/2)+5*Math.sin(t*1.35+i)
+ a=8*Math.sin(t*2+i)
+ }else{
+ x=18+(i%3)*32;y=17+Math.floor(i/3)*32
+ if(sky){x+=4*Math.cos(t*.85+i);y+=6*Math.sin(t+i*3);a=6*Math.sin(t+i)}
+ }
+ b.style.left=x+'%';b.style.top=y+'%';b.style.transform='translate(-50%,-50%) rotate('+a+'deg)'
+ }
+ }
+ function tick(now){
+ if(busy)return
+ frame=requestAnimationFrame(tick)
+ if(now-last<32)return
+ if(!paused&&!pop.open&&!document.hidden){
+ clock+=Math.min(.065,(now-last)/1000);if(kind!=='rescue')place(clock)
+ if(clock-waiting>10&&!hard)hint()
+ }
+ last=now
+ }
+ status();place(0);frame=requestAnimationFrame(tick)
+ clean=()=>{cancelAnimationFrame(frame);targets.forEach(b=>clearTimeout(b.timer))}
+}
 function road(){
  let bends=pick([[0,1,5,9,10,11,15],[0,4,8,9,10,14,15],[0,1,2,6,5,9,13,14,15]]),turns={},dirs=[-4,1,4,-1],lines=['┃','━','┗','┏','┓','┛']
  function shape(i){let j=bends.indexOf(i),a=dirs.indexOf(bends[j-1]-i),b=dirs.indexOf(bends[j+1]-i);if((a+2)%4===b)return a%2;return 2+((a+1)%4===b?a:b)}
@@ -510,7 +628,7 @@ function mole(){
  let score=0,goal=hard?10:6,g=panel('고개를 내민 햄스터를 눌러요','<h3></h3>'),target=-1,tick=0
  let r=grid(g,3,seq(9).map(()=>''),i=>{if(i!==target)return nope('햄스터를 찾아요');cheer();tone(600+score*40);if(++score===goal){tick++;r.children[i].textContent='🌟';win()}else show()})
  r.classList.add('burrows')
- function show(){let key=++tick;target=pick(seq(9).filter(i=>i!==target));[...r.children].forEach((b,i)=>b.textContent=i===target?'🐹':pick(['🕳️','🥕','🕳️']));g.firstChild.textContent=score+' / '+goal
+ function show(){let key=++tick;target=pick(seq(9).filter(i=>i!==target));[...r.children].forEach((b,i)=>b.textContent=i===target?'🐹':pick(['🕳️','🥕','🕳️']));r.children[target].innerHTML='<span class="hamster" style="display:inline-block">🐹</span>';g.firstChild.textContent=score+' / '+goal
  later(()=>{if(key===tick&&!busy)show()},hard?1250:2700)}show()
 }
 function space(){

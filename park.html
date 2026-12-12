@@ -228,6 +228,94 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 }
 @media(max-height:520px) and (orientation:landscape){#root.cottage{display:flex}.cottage #townCtl{margin:auto auto 6px}}
 
+
+#root.wild{height:100vh;height:100dvh;min-height:0;padding:env(safe-area-inset-top) 0 max(8px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:#2a8569}
+#root.forest,#root.garden{background:#407b38 url(assets/glade.webp) center/100% 100% no-repeat}
+#root.reef{background:radial-gradient(ellipse at 40% 0%,#b2ffff,transparent 48%),linear-gradient(#44daf1,#137ec6 67%,#11499c 92%,#efd88d 93%)}
+#root.clouds{background:linear-gradient(#30acff,#8fe1ff 70%,#fff7cf)}
+#root.rescue{background:linear-gradient(#74caff,#dcf6ff 23%,#a9d963 24%,#56bc67)}
+.wild header,.inside:not(.studio) header{width:100%;max-width:none;padding:1vmin 1.6vw;gap:1vmin;grid-template-columns:auto 1fr auto auto auto}
+.inside:not(.studio) header h1{font-size:clamp(17px,3.55vmin,38px)}
+.inside:not(.studio) header button{font-size:clamp(15px,2.35vmin,25px);padding:.7vmin 1.7vmin;min-height:clamp(39px,5.6vmin,68px)}
+#root.wild #play{display:grid;width:100%;max-width:none;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;padding:0;gap:.5vmin}
+.wild #say{align-self:center;margin:0 auto;padding:.6vmin 2vmin;font-size:clamp(16px,2.85vmin,34px);color:#153857;min-height:0}
+.wild #say:after{display:none}
+.wild #game{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);padding:0;margin:0;min-height:0;width:100%;background:none;box-shadow:none;border:none}
+.wild #play>.row{margin:0;gap:1.1vmin;flex-wrap:nowrap}
+.wild #play>.row button{min-height:clamp(40px,6.5vmin,78px);padding:1vmin 2vmin;border-radius:40px;font-size:clamp(13px,2.35vmin,26px)}
+.wild #play>.row button:last-child{background:#fff0ab}
+.trail{display:flex;align-items:center;justify-content:center;gap:1.5vmin;background:#153237c9;color:white;min-height:5vmin;padding:.35vmin 1.55vmin .35vmin .5vmin;margin:1vmin auto 0;font-size:clamp(15px,2.45vmin,30px);border-radius:60px}
+.sample{display:grid;place-items:center;background:white;color:#224671;border-radius:50%;width:clamp(36px,6.4vmin,76px);aspect-ratio:1;font-size:clamp(23px,4vmin,48px)}
+.sample svg{width:90%}.beads{display:flex;gap:.7vmin}.beads b{border-radius:50%;background:#ffffff59;width:clamp(12px,2.55vmin,32px);aspect-ratio:1;font-size:clamp(10px,2vmin,25px);display:grid;place-items:center}.beads .done{background:#ffcd36;color:#98510d}
+.field{position:relative;min-height:0;isolation:isolate;container-type:size;touch-action:manipulation}
+.field>div,.wild #game .critter{position:absolute;transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none}
+.field>div{pointer-events:none}
+.wild #game .critter{display:grid;place-items:center;z-index:2;box-shadow:none;background:transparent;border:none;min-height:0;padding:0;width:19vmin;width:clamp(48px,21cqmin,240px);aspect-ratio:1;overflow:visible;line-height:1;transition:none;touch-action:manipulation;filter:drop-shadow(0 6px 4px #14313955);font-size:clamp(36px,15cqmin,174px);border-radius:50%;-webkit-tap-highlight-color:transparent}
+.field .critter svg{width:92%;overflow:visible;filter:drop-shadow(0 0 2px ivory)}
+.field .flap{transform-origin:60px 50px;animation:wings .38s ease-in-out var(--delay) infinite alternate}
+.field .land .flap{animation-duration:1.1s}
+@keyframes wings{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
+.bloom{width:clamp(38px,15cqmin,173px);filter:drop-shadow(0 4px 2px #3333);animation:sway 3s ease-in-out infinite alternate;transform-origin:50% 95%}
+@keyframes sway{from{rotate:-5deg}to{rotate:5deg}}
+.mote{width:.85vmin;height:.85vmin;border-radius:50%;background:#fffbb1;box-shadow:0 0 8px 3px #ffeb77;animation:drift 7s infinite ease-in-out}
+@keyframes drift{0%,100%{opacity:0;translate:0 5vh}40%{opacity:.97}85%{translate:6vw -16vh;opacity:0}}
+.reef .mote{width:2.4vmin;height:2.4vmin;border:1px solid white;box-shadow:inset 3px 2px 5px #fff9;background:#88ffff42}
+.kelp{font-size:13vmin;animation:sway 2s infinite alternate}
+.reef .critter span{animation:fin 1.3s ease-in-out infinite alternate}
+@keyframes fin{to{transform:scale(.92,1.05)}}
+.puff{font-size:18vmin;opacity:.78;animation:floatBy 18s infinite alternate}
+@keyframes floatBy{to{translate:14vw 4vh}}
+.clouds .critter span{display:grid;place-items:center;width:79%;height:91%;border-radius:50% 50% 49% 49% / 44% 44% 56% 56%;background:radial-gradient(ellipse at 25% 17%,#fffd 1%,#fff3 10%,transparent 34%),var(--rubber);box-shadow:inset -.5vmin -.9vmin 1.3vmin #45032545,inset .5vmin .5vmin 1vmin #fff5;color:white;font-size:clamp(20px,9cqmin,100px);text-shadow:0 2px 3px #334a}
+.clouds .critter span:after{content:"";position:absolute;bottom:-13%;height:19%;width:2px;background:white}
+.rescue .field{background:linear-gradient(90deg,transparent 32%,#f2dfa3 32% 35%,transparent 35% 65%,#f2dfa3 65% 68%,transparent 68%),linear-gradient(transparent 32%,#f2dfa3 32% 35%,transparent 35% 65%,#f2dfa3 65% 68%,transparent 68%)}
+.rescue .field .critter:before{content:"🏡";position:absolute;font-size:19cqmin;z-index:-1;translate:0 -1.4cqmin}
+.rescue .field .critter span{font-size:11cqmin;translate:0 3cqmin}
+.rescue .flame span{animation:fin .28s infinite alternate}
+.rescue .critter:disabled:not(.caught) span{display:none}
+.wild #game .critter.guide{outline:.7vmin dashed #fff84d;box-shadow:0 0 2vmin 1vmin #fff78999;background:#fff6}
+.wild #game .critter.caught{pointer-events:none;animation:catchIt .54s forwards}
+@keyframes catchIt{0%{opacity:1}35%{opacity:1;scale:1.19}100%{opacity:0;scale:.65;translate:0 -11vh}}
+.wild.rest .field *{animation-play-state:paused!important}.wild.rest #game .caught{visibility:hidden}
+@media(max-width:560px){.inside:not(.studio) header button{min-width:32px;font-size:13px;padding:4px 7px}.wild #play>.row button{padding:5px 2vw}.inside:not(.studio) header h1{font-size:clamp(14px,4.3vw,22px)}}
+@media(orientation:landscape) and (max-height:550px){
+.wild header{padding:2px 1vw}.wild #play{position:relative}.wild #say{margin-left:3vw;font-size:14px;padding:3px 10px}
+.wild .trail{position:absolute;right:3vw;top:-35px;margin:0;padding:1px 10px}.sample{width:30px}.wild #game{grid-template-rows:minmax(0,1fr)}
+.wild #play>.row button,.inside:not(.studio) header button{min-height:31px;padding:3px 10px;font-size:13px}
+}
+
+
+#root.fresh.peach{background:radial-gradient(ellipse at top,#fff5cf,transparent 65%),linear-gradient(#ffbbb6,#ffdae9)}
+#root.fresh.night{background:radial-gradient(white 1px,transparent 2px) 0 0/71px 83px,radial-gradient(#aaeaff 1px,transparent 2px) 24px 5px/119px 75px,linear-gradient(#473183,#726bc8 60%,#abd4ff)}
+.fresh #game{animation:appear .35s ease-out}
+@keyframes appear{from{opacity:.6;transform:translateY(10px)}}
+.fresh.garden #game{background:linear-gradient(150deg,#fffdeeeb,#e2ffcce0);box-shadow:0 6px #6db06c}
+.fresh.peach #game{background:linear-gradient(150deg,#fffcf4,#ffe7d9);box-shadow:0 6px #e19c85}
+.fresh.night #game{background:linear-gradient(150deg,#fff9ff,#e6dcff);box-shadow:0 6px #8e72ba}
+.fresh #game[data-game="13"] .grid button,.fresh #game .burrows button{background:radial-gradient(ellipse at center,#734033 43%,#ac6741 44% 60%,#8edc60 61%);box-shadow:inset 0 -5px #509940}
+.fresh #game .burrows button{border-radius:50%}
+@media(min-width:720px) and (min-height:690px){
+.fresh #play{width:min(96vw,98dvh,1100px);max-width:none}
+.fresh #game .grid{max-width:min(78vw,57dvh,820px)}
+.fresh #say{font-size:clamp(20px,2.6vmin,32px)}
+.fresh #play>.row button{font-size:clamp(18px,2.3vmin,28px)}
+}
+@media(prefers-reduced-motion:reduce){.fresh #game,.wild .field *{animation:none!important}}
+
+#root.wild #play{margin:0;height:100%}.field{clip-path:inset(0 -1px)}
+
+.fresh #game[data-game="3"] .scene,.fresh .nursery{background:#98dc82 url(assets/glade.webp) center 70%/cover;border-radius:22px}
+.fresh #game[data-game="6"] .scene{background:linear-gradient(#e6fffe 64%,#90dcca 64%);box-shadow:inset 0 -6px #4ac4ad}
+.fresh #game:is([data-game="5"],[data-game="10"]) .scene{background:repeating-linear-gradient(90deg,#ffe2bd 0 38px,#fff5de 38px 76px) top/100% 18% no-repeat,linear-gradient(#fff4df 58%,#ffc587 58% 62%,#ffdfb4 62%)}
+@media(prefers-reduced-motion:no-preference){
+.fresh .nursery i,.fresh .patient{display:inline-block;animation:breathing 1.65s infinite ease-in-out alternate;transform-origin:50% 95%}
+.fresh .nursery i:nth-child(2){animation-delay:-1s}
+@keyframes breathing{to{transform:translateY(-5px) rotate(4deg) scale(1.04,.96)}}
+.fresh #game[data-game="1"] button:disabled i{animation:showFace .3s ease-out}
+@keyframes showFace{from{transform:rotateY(85deg)}}
+.fresh .burrows .hamster,.fresh #game[data-game="13"] .grid button,.fresh .scene h2,.fresh #game[data-game="19"] .grid button:disabled{animation:sprout .34s ease-out}
+@keyframes sprout{from{transform:scale(.62);opacity:.6}70%{transform:scale(1.05)}}
+}
+
 </style>
 <body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="play.js?v=house3"></script></body></html>
+<script src="shared.js"></script><script src="play.js?v=wild5"></script></body></html>

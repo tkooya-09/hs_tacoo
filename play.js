@@ -89,6 +89,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  if(pop.open)pop.close()
  delete root.dataset.land
  if(/^#book(?:-\d+)?$/.test(location.hash)){list=false;SiaTales.book(root,names,start);return}
+ if(['#zoo','#sea'].includes(location.hash)){habitat(location.hash==='#sea');return}
  if(location.hash==='#album'){familyAlbum();return}
  if(location.hash==='#house'){cottage();return}
  if(location.hash==='#town'||location.hash==='#neighbors'){town();return}
@@ -125,8 +126,8 @@ function render(){document.querySelector('.webSnap')?.remove();
  group.lastChild.append(button(pic+names[i]+(w.won[i]?'<b aria-label="완료">🏅</b>':''),()=>start(i),w.won[i]?'won':''))}
  $('#all').append(group)})
  }
- else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`)
+ else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=festival').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
@@ -155,7 +156,7 @@ function cheer(big=false){if(!big)praise();webPhoto()
 }
 
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`<h2>참 잘했어요!</h2>${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
@@ -615,7 +616,7 @@ function ride(){
  if(i===2){stop=!stop;b.textContent=stop?'계속 타기':'잠깐 멈춤';prize.hidden=stop}
  else{rate=i?1.45:.65;controls.children[0].classList.toggle('on',!i);controls.children[1].classList.toggle('on',!!i)}},'')
  controls.children[+hard].className='on'
- import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
+ import('./map.js?v=festival').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
 }
 function ice(){
  let flavors=['🍓','🍋','🍫','🫐','🥝'],colors=['#ff90a5','#ffdf58','#976854','#aba2fc','#91d670'],order=mix(flavors).slice(0,hard?5:3),stack=[]
@@ -682,9 +683,9 @@ function robot(){
  draw()
 }
 games.push(...Array(6).fill(null),ride,ride,ice,claw,mole,space,pattern,shadowGame,drums,robot)
-const familyMode=typeof memoryFrames!=='undefined'
+const familyMode=false
 const localPics=[]
-function familyFrames(){return familyMode?memoryFrames:localPics}
+function familyFrames(){return localPics}
 function albumPic(j){
  let url=familyFrames()[j]
  return url?'<img draggable="false" alt="사진 '+(j+1)+'" src="'+url+'">':art(j,105)
@@ -802,13 +803,91 @@ function familyAlbum(){
  if(other.dataset.key===String(j)){
  other.disabled=tile.disabled=true;total++;$('#pairScore').textContent=total+' / '+goal
  tone(830);praise();SiaTales.spark()
- if(total===goal){$('.pairHead strong').textContent='🎉 모두 찾았어요!';$('#deal').textContent='한 번 더';tone(1040)}
+ if(total===goal){bonusGift();$('.pairHead strong').innerHTML='🎉 '+prize();$('#deal').textContent='한 번 더';tone(1040)}
  }else{locked=true;wait=setTimeout(()=>{if(token!==turn)return;for(let t of [tile,other]){t.innerHTML='✦';t.classList.remove('open')}locked=false},950)}
  })
  tile.dataset.key=j;tile.setAttribute('aria-label','카드 '+(table.childElementCount+1));table.append(tile)
  })
  }
  gallery()
+}
+
+const treasures=['🐣','🧸','🦄','🐳','🦋','🎠','🍀','🚂','🌈','💎','🪄','👑','🐼','🎀','🦕','🛸','🐬','🌻','🏰','🪐','🎨','🐈','🦚','🏆']
+function bonusGift(){let w=wallet();w.stars+=3;w.extraWins=(w.extraWins||0)+1;set("wallet",w);}
+function earned(){return (wallet().extraWins||0)+Object.values(wallet().won).reduce((a,b)=>a+Number(b),0)}
+function prize(){let n=earned();return '<button class="prize" onclick="presentBox(this)">🎁 선물 열기</button><span hidden>'+treasures[(n-1)%24]+'　'+n+'번째 선물!</span>'}
+function presentBox(b){b.hidden=true;b.nextElementSibling.hidden=false;tone(990);SiaTales.spark()}
+function collection(){
+ let n=earned()
+ popup('<h2>🎁 내 선물함</h2><p>모은 선물 '+n+'개 · '+Math.min(n,24)+' / 24종</p><div class="loot">'+treasures.map((s,i)=>'<div>'+ (i<n?s+'<small>×'+Math.ceil((n-i)/24)+'</small>':'🔒')+'</div>').join('')+'</div><p>놀이에 성공하면 하나씩 받아요!</p>')
+ pop.append(button('닫기',()=>pop.close(),'hot'))
+}
+let lightOverride=null
+function parkExtras(){
+ const h=new Date().getHours(),night=lightOverride??(h>=18||h<6)
+ root.classList.toggle('moonPark',night&&!list)
+ let r=document.createElement('div');r.className='parkExtras'
+ r.append(button('🦁 동물원',()=>location.hash='zoo'),button('🐳 아쿠아리움',()=>location.hash='sea'),button('🎁 선물함',collection))
+ if(!list)r.append(button(night?'☀️ 낮으로':'🎆 불꽃놀이',()=>{lightOverride=!night;render()}))
+ if(list)$('#all').prepend(r);else $('#sky').append(r)
+ if(night&&!list)$('#tip').textContent='별빛 축제 · 손으로 돌려 보세요'
+}
+function habitat(sea){
+ id=-1;list=false;root.className='habitat '+(sea?'ocean':'grove')
+ const data=sea?[['🐬','돌고래'],['🐠','열대어'],['🐙','문어'],['🐢','거북이'],['🐳','고래'],['🦀','게']]:[['🐰','토끼','🥕','당근'],['🐼','판다','🎋','대나무'],['🐵','원숭이','🍌','바나나'],['🐿️','다람쥐','🌰','밤'],['🐨','코알라','🌿','나뭇잎'],['🦁','사자','🍖','고기']]
+ const count=hard?6:3,order=mix(data).slice(0,count)
+ let score=0,locked=false
+ root.innerHTML='<header><button onclick="home()">‹ 동산</button><h1>'+(sea?'산호초 아쿠아리움':'숲속 동물원')+'</h1><button onclick="collection()">🎁 선물함</button></header><div class="mission" aria-live="polite"></div><section class="biome"></section><div class="feed"></div>'
+ const board=$('.biome'),feed=$('.feed'),msg=$('.mission')
+ const scenery=document.createElement('div');scenery.className='wildDecor';scenery.setAttribute('aria-hidden','true')
+ scenery.innerHTML=seq(28).map(i=>'<span style="left:'+((i*43)%99)+'%;bottom:'+(sea?i%6:(i*7)%33)+'%;font-size:'+(sea?5+i%6:3+i%4)+'vmin;animation-delay:-'+i*.9+'s">'+(sea?['🌿','🪸','🐚','🫧','🫧','🫧'][i%6]:['🌷','🌱','🌼','🌿'][i%4])+'</span>').join('')
+ root.append(scenery)
+ function hint(){let [pic,name,food,label]=order[score];msg.innerHTML=(sea?pic+' '+name+' 찾아요':name+'에게 '+food+' '+label+' 줘요')+' <b>'+score+' / '+count+'</b>'}
+ function hit(item,b){
+ if(locked)return
+ if(item!==order[score]){
+ tone(230);b.animate([{translate:'-6px'},{translate:'6px'},{translate:'0'}],240);return}
+ locked=true;score++;tone(650+score*60);SiaTales.spark()
+ if(sea)b.style.visibility='hidden'
+ else $('.friend').textContent='💖'
+ msg.textContent=item[1]+(sea?' 발견!':' 냠냠!')+'　'+score+' / '+count
+ later(()=>{
+ if(score<count){locked=false;draw();return}
+ bonusGift();cheer(true);say('참 잘했어요!')
+ popup('<h2>'+ (sea?'바다 탐험 성공!':'동물 친구들이 배불러요!')+'</h2>'+prize()+'<p>⭐ +3</p>')
+ row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'');pop.oncancel=()=>home()
+ },720)
+ }
+ function draw(){
+ hint()
+ if(sea){
+ if(score)return
+ mix(order).forEach((item,i)=>{
+ let b=button("<span>"+item[0]+"</span>",b=>hit(item,b));b.setAttribute('aria-label',item[1]);b.firstChild.style.animationDelay=-i*1.3+'s'
+ board.append(b)})
+ }else{
+ let item=order[score]
+ board.innerHTML='<div class="friend">'+item[0]+'</div>'
+ feed.replaceChildren()
+ mix([item,...mix(data.filter(x=>x!==item)).slice(0,hard?4:2)]).forEach(x=>{
+ let b=button(x[2]+'<small>'+x[3]+'</small>',b=>hit(x,b));feed.append(b)
+ let drag
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);drag=e}
+ b.onpointermove=e=>{if(drag)b.style.translate=(e.clientX-drag.clientX)+'px '+(e.clientY-drag.clientY)+'px'}
+ b.onpointercancel=()=>{drag=null;b.style.translate=''}
+ b.onpointerup=e=>{
+ if(!drag)return
+ const moved=Math.hypot(e.clientX-drag.clientX,e.clientY-drag.clientY)>10
+ b.onpointercancel()
+ if(moved){
+ b.onclick=ev=>{if(!ev.detail)hit(x,b)}
+ setTimeout(()=>b.onclick=()=>hit(x,b),400)
+ const box=$('.friend').getBoundingClientRect()
+ if(e.clientX>=box.left&&e.clientX<=box.right&&e.clientY>=box.top&&e.clientY<=box.bottom)hit(x,b)
+ }}
+ })
+ }}
+ draw()
 }
 
 window.onhashchange=render;render()

@@ -5,6 +5,32 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));el.prepend(canvas)
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-10,10,10,-10,.1,100)
 scene.add(new T.HemisphereLight(0xfffaff,0xffdfc3,1.68))
 let sun=new T.DirectionalLight(0xfff3df,2.04);sun.position.set(-7,13,5);scene.add(sun)
+const festival=el.id==='sky'&&el.closest('.moonPark')
+let fireworks=()=>{}
+if(festival){
+ scene.children[0].intensity=1.24;sun.color.set(0xffdfed);sun.intensity=1.7
+ let rim=new T.DirectionalLight(0x83acff,1.6);rim.position.set(4,3,-6);scene.add(rim)
+ const dots=new T.Group();cam.add(dots);scene.add(cam)
+ const bursts=Array.from({length:4},(_,i)=>{
+ const geo=new T.BufferGeometry(),v=new Float32Array(96*3),attr=new T.BufferAttribute(v,3)
+ geo.setAttribute('position',attr)
+ const material=new T.PointsMaterial({color:[0xffcf63,0xff93e1,0x69ffed,0xe9dbff][i],transparent:true,depthWrite:false,size:4,sizeAttenuation:false,blending:T.AdditiveBlending})
+ const particles=new T.Points(geo,material);particles.frustumCulled=false;dots.add(particles)
+ return {particles,material,v,attr}
+ })
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+ fireworks=t=>bursts.forEach(({particles,material,v,attr},i)=>{
+ let time=calm?.51:(t/3250+i*.25)%1,u=Math.max(0,(time-.21)/.79),r=Math.min(cam.right,cam.top)*.245*(1-(1-u)**3)
+ particles.position.set(cam.right*[-.67,.28,.69,-.27][i],cam.top*((i%2?.60:.46)-Math.max(0,.21-time)*2.4)-u*u*1.2,-16)
+ material.opacity=1-u*u;material.size=Math.max(2,Math.min(w,h)/154)*(time<.21?1.7:1)
+ for(let j=0;j<96;j++){
+ let a=j*2.39996,z=1-2*j/96,d=r*Math.sqrt(1-z*z)*(j%3===0?.64:1)
+ v[j*3]=Math.cos(a)*d;v[j*3+1]=Math.sin(a)*d;v[j*3+2]=r*z
+ }
+ attr.needsUpdate=true
+ })
+}
+
 const tau=Math.PI*2,mat=new Map(),geos={s:new T.SphereGeometry(1,18,12),c:new T.CylinderGeometry(1,1,1,24),r:new T.ConeGeometry(1,1,24),b:new T.BoxGeometry(),t:new T.TorusGeometry(1,.065,8,40)}
 function group(p,x,y,z){let g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
 function m(p,k,color,x,y,z,a,b=a,c=a){
@@ -185,7 +211,7 @@ function render(){
  if(Math.abs(parseFloat(a.style.left)-parseFloat(b.style.left))<(a.offsetWidth+b.offsetWidth)/2+2&&Math.abs(dy)<46){
  let lower=dy>0?a:b;lower.style.top=(parseFloat(lower.style.top)+46-Math.abs(dy))+'px'
  }}
- renderer.render(scene,cam)
+ fireworks(performance.now());renderer.render(scene,cam)
 }
 let ro=new ResizeObserver(()=>{w=el.clientWidth;h=el.clientHeight;let span=ride?Math.max(8*h/w,7):Math.max(18.5*h/w,17.75);cam.top=span/2;cam.bottom=-cam.top;cam.right=span*w/h/2;cam.left=-cam.right;cam.updateProjectionMatrix();renderer.setSize(w,h);render()});ro.observe(el)
 function frame(t){if(dead)return;raf=requestAnimationFrame(frame);if(t-last<50||document.hidden||document.querySelector('dialog[open]'))return;motion(Math.min(.08,(t-last)/1000));last=t;balloons.forEach((a,j)=>a.position.y=8.5+j+Math.sin(t*.001+j)*.45);boat.rotation.z=.08*Math.sin(t*.002);wheel.rotation.z=t*.00019;pods.forEach(p=>p.rotation.z=-wheel.rotation.z);render()}
@@ -198,5 +224,5 @@ canvas.onpointerup=e=>{if(!drag)return;let click=!drag[3]&&Math.abs(e.clientY-dr
  let hit=ray.intersectObjects(targets,true)[0];if(hit){open(hit.object.parent.userData.id);return}
  let loc=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.18),new T.Vector3())
  if(loc&&!ride&&loc.length()<8.8){let a=Math.atan2(loc.x,loc.z);walkTo=walking+Math.atan2(Math.sin(a-walking),Math.cos(a-walking));if(!raf){walking=walkTo;motion(0);render()}}}
-return ()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect();scene.traverse(o=>o.geometry?.dispose());[sm,...mat.values(),...textures,...materials,sprite].forEach(t=>t.dispose());renderer.dispose();renderer.forceContextLoss()}
+return ()=>{dead=true;cancelAnimationFrame(raf);ro.disconnect();scene.traverse(o=>o.geometry?.dispose());[sm,...mat.values(),...textures,...materials,sprite].forEach(t=>t.dispose());if(festival)cam.traverse(o=>o.material?.dispose());renderer.dispose();renderer.forceContextLoss()}
 }

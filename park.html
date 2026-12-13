@@ -318,6 +318,45 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 
 </style><link rel="stylesheet" href="tales.css?v=story1">
 <style>#root #map{grid-template-columns:repeat(6,minmax(0,1fr));width:min(98%,1060px)}
+.parkExtras{display:flex;justify-content:center;gap:6px;z-index:165;position:relative;margin:7px auto;width:100%;pointer-events:none}
+#sky .parkExtras{position:absolute;top:0}
+.parkExtras button{pointer-events:auto;font-size:clamp(12px,1.8vw,18px);min-height:42px;padding:5px 12px;color:#134d4e;border:2px solid white;background:linear-gradient(#f0ffe6,#acf1bc);box-shadow:0 4px #4aa88d}
+.parkExtras button:nth-child(2){background:linear-gradient(#ecffff,#92eaff);color:#164277;box-shadow:0 4px #4197cb}
+.parkExtras button:nth-child(3),#pop .prize{background:#ffe098;color:#83480d;box-shadow:0 4px #e39345}
+.parkExtras button:nth-child(4){background:#6742bc;box-shadow:0 4px #362573;color:white}
+#root.island.moonPark{background:radial-gradient(1.6px 1.6px at 23px 17px,#fff,transparent) 0 0/81px 83px,radial-gradient(2px 2px at 20px 12px,#fdf5ba,transparent) 0 0/117px 57px,linear-gradient(#131e52,#493789 53%,#146496 88%,#143468)!important}
+.moonPark #sky{background:transparent!important}
+.loot{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.loot div{border-radius:12px;background:#fff2d3;padding:6px 0;font-size:clamp(21px,5vmin,38px)}
+.loot small,.feed small{display:block;font-size:14px}
+.prize[hidden]{display:none!important}
+#root.habitat{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#68cafa,#e7fcfa 55%,#9dd858 55%,#499959);position:relative}
+#root.ocean{background:repeating-linear-gradient(115deg,#ffffff08 0 4%,transparent 6% 16%),linear-gradient(#70ebfa,#119bc3 38%,#11428b 85%,#187c99)}
+.habitat:before,.habitat:after{content:'🌳';position:absolute;top:17%;font-size:43vmin;left:-12vmin;pointer-events:none;filter:drop-shadow(0 8px 0 #11523825)}
+.habitat:after{left:auto;right:-11vmin;top:28%;content:'🌲'}
+.ocean:before,.ocean:after{top:auto;bottom:-5vmin;content:'🪸';font-size:34vmin}
+.ocean:after{content:'🌿';right:-8vmin}
+.habitat>*{position:relative;z-index:1}
+.mission{background:#fffaf1;box-shadow:0 6px #25366738;font-size:clamp(16px,3vmin,32px);padding:12px 16px;border-radius:28px;align-self:center;margin:6px 0}
+.mission b{color:#8544bb}
+.biome{flex:1;min-height:0;display:grid;place-items:center}
+.ocean .biome{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;padding:2vh 5vw 6vh}
+.ocean .biome button,.friend{background:none;box-shadow:none;border:0;padding:0;font-size:min(17vmin,15vh);line-height:1.12;filter:drop-shadow(0 8px 4px #032b5540);animation:driftFish 5s ease-in-out infinite alternate}
+.friend{font-size:min(46vmin,39vh);padding:3vmin;animation:breatheZoo 2s infinite alternate}
+.feed{display:flex;justify-content:center;gap:2vw;margin:0 auto 4vh}
+.feed button{width:min(17vw,18vh);font-size:min(9vw,9vh);padding:4px 0;touch-action:none;user-select:none}
+@keyframes driftFish{from{transform:translate(-6vw,-1vh) rotate(-7deg)}to{transform:translate(6vw,1vh) rotate(7deg)}}
+@keyframes breatheZoo{to{transform:translateY(-1vh) rotate(4deg)}}
+@media(max-width:630px),(max-height:520px){.parkExtras{gap:3px}.parkExtras button{padding:3px;font-size:clamp(10px,3vw,14px);min-height:35px}.habitat header button{font-size:13px;padding:6px}.feed small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ocean .biome button,.friend{animation:none}}
+.ocean .biome button{width:100%;height:100%;min-height:0;animation:none;filter:none;display:grid;place-items:center}
+.ocean .biome button span{display:block;pointer-events:none;filter:drop-shadow(0 8px 4px #032b5540);animation:driftFish 5s ease-in-out infinite alternate}
+.habitat .wildDecor{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.wildDecor span{position:absolute;opacity:.8}
+.ocean .wildDecor span:nth-child(6n+4),.ocean .wildDecor span:nth-child(6n+5),.ocean .wildDecor span:nth-child(6n){opacity:.36;animation:bubRise 11s linear infinite}
+@keyframes bubRise{to{transform:translate(-4vw,-98vh)}}
+@media(prefers-reduced-motion:reduce){.habitat span{animation:none!important}}
+
 #map .albumOpen{background:#ffd7e9;color:#943451;box-shadow:0 4px #df80aa}
 @media(max-width:700px){#root #map button{font-size:clamp(10px,2.75vw,16px);padding:4px 0;gap:1px;flex-direction:column;min-width:0}}
 @media(max-height:520px) and (orientation:landscape){#root #map{grid-template-columns:1fr;width:108px;gap:4px}#root #map button{min-height:30px;padding:2px;font-size:12px;flex-direction:row}#root #map button span,#root #map button i{font-size:17px;height:22px;width:22px}}
@@ -345,4 +384,4 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 #pop{max-height:92dvh;overflow:auto}
 @media(max-width:480px){.familyAlbum button{padding:5px 7px;min-height:38px}.familyAlbum header h1{font-size:17px}}
 </style><body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="tales.js?v=story1"></script><script src="play.js?v=family23"></script></body></html>
+<script src="shared.js"></script><script src="tales.js?v=story1"></script><script src="play.js?v=festival"></script></body></html>

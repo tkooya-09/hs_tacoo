@@ -156,8 +156,12 @@ function cheer(big=false){if(!big)praise();webPhoto()
  setTimeout(()=>fx.remove(),still?280:big?1400:770)
 }
 
+function offerChallenge(again=render,host=pop){
+ if(hard)return
+ host.append(button('다음 난이도 ▶ 도전',()=>{hard=true;set('challenge',true);if(pop.open)pop.close();again()},'advance'))
+}
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,7,12,16,18,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
@@ -677,8 +681,8 @@ function robot(){
  function draw(){let g=panel('방향을 골라 로봇을 집까지 보내요')
  let board=grid(g,size,seq(goal+1).map(i=>p===i?'🤖':i===goal?'🏠':walls.includes(i)?'🪨':'·'),i=>{let d=shifts.indexOf(i-p);if(d>=0){path=[d];run()}})
  board.classList.add('bot')
- let queue=document.createElement('p');queue.textContent=path.map(i=>symbols[i]).join(' ')||'한 칸씩 눌러도 돼요';g.append(queue)
- row(g,symbols,i=>{if(path.length<12)path.push(i);draw()});row(g,['지우기','출발'],i=>{if(!i){path.pop();draw()}else if(path.length)run();else nope('화살표를 먼저 눌러요')},'').lastChild.className='hot'
+ let queue=document.createElement('p');queue.textContent=path.map(i=>symbols[i]).join(' ')||(hard?'화살표를 고르고 출발을 눌러요':'화살표를 누르면 바로 움직여요');g.append(queue)
+ row(g,symbols,i=>{if(!hard){path=[i];run();return}if(path.length<12)path.push(i);draw()});if(hard)row(g,['지우기','출발'],i=>{if(!i){path.pop();draw()}else if(path.length)run();else nope('화살표를 먼저 눌러요')},'').lastChild.className='hot'
  function run(){busy=true;let next=p+shifts[path.shift()];if(next<0||next>goal||walls.includes(next)||Math.abs(next%size-p%size)>1){busy=false;path=[];draw();nope('다른 길로 가 봐요');return}
  p=next;tone(520);draw();if(p===goal){busy=false;win()}else if(path.length)later(run,330);else busy=false}}
  draw()
@@ -804,7 +808,7 @@ function familyAlbum(){
  if(other.dataset.key===String(j)){
  other.disabled=tile.disabled=true;total++;$('#pairScore').textContent=total+' / '+goal
  tone(830);praise();SiaTales.spark()
- if(total===goal){bonusGift();$('.pairHead strong').innerHTML='🎉 '+prize();$('#deal').textContent='한 번 더';tone(1040)}
+ if(total===goal){bonusGift();$('.pairHead strong').innerHTML='🎉 '+prize();$('#deal').textContent='한 번 더';if(n<2||n>3)offerChallenge(cards,$('.pairHead'));tone(1040)}
  }else{locked=true;wait=setTimeout(()=>{if(token!==turn)return;for(let t of [tile,other]){t.innerHTML='✦';t.classList.remove('open')}locked=false},950)}
  })
  tile.dataset.key=j;tile.setAttribute('aria-label','카드 '+(table.childElementCount+1));table.append(tile)
@@ -856,7 +860,7 @@ function habitat(sea){
  if(score<count){locked=false;draw();return}
  bonusGift();cheer(true);say('참 잘했어요!')
  popup('<h2>'+ (sea?'바다 탐험 성공!':'동물 친구들이 배불러요!')+'</h2>'+prize()+'<p>⭐ +3</p>')
- row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'');pop.oncancel=()=>home()
+ offerChallenge();row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'');pop.oncancel=()=>home()
  },720)
  }
  function draw(){
@@ -1016,39 +1020,80 @@ async function explore(kind){
  for(let batch of batches.values())if(batch.length>2){let m=new T.InstancedMesh(batch[0].geometry,batch[0].material,batch.length);batch.forEach((o,j)=>{o.updateMatrix();m.setMatrixAt(j,o.matrix);land.remove(o)});land.add(m)}
  let dest=null,ride=null,which=0,num=0,raf,last=0,press=-1,done=false,elapsed=0
  const keys=new Set(),arrows=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'],pos=avatar.position,ray=new T.Raycaster()
- function message(text=''){info.textContent=(text||(pool?'튜브를 모아요':'친구에게 다가가요'))+'  ·  '+num+' / 6'}
+ const levelKey='trailLevel_'+kind,stage=Math.max(1,Math.min(3,Number(get(levelKey,hard?2:1))||1))
+ const goal=stage===1?3:6,order=mix(targets),tag=['','쉬움','도전','순서 찾기']
+ const choose=button(stage+'단계 ⌄',()=>{
+ popup('<h2>난이도 선택</h2><p>고른 단계의 처음부터 시작해요</p>')
+ tag.slice(1).forEach((t,i)=>pop.append(button((i+1)+'단계 · '+t,()=>go(i+1),stage===i+1?'hot':'')))
+ pop.append(button('계속하기',()=>pop.close()))
+ },'stagePick')
+ function go(i){set(levelKey,i);pop.close();render()}
+ $('#walkView').append(choose)
+ const wanted=()=>stage===3?order[num]:targets.find(a=>!a.seen)
+ const marker=shape(scene,'k',0xff4d79,0,0,0,.32,.63,.32);marker.rotation.z=Math.PI;marker.visible=false
+ function message(text=''){
+ let a=wanted()
+ if(stage===3&&a)text=labels[targets.indexOf(a)]+(pool?' 튜브':'')+' 찾아요'
+ info.textContent=(text||(pool?'튜브를 모아요':'친구에게 다가가요'))+' · '+num+' / '+goal
+ }
  message()
  const clamp=(v,n)=>Math.max(-n,Math.min(n,v))
- function visit(a){dest={x:pool?a.x:a.side*1.94,z:a.z};message(labels[targets.indexOf(a)]+(pool?' 튜브':' 만나러 가요'))}
- function reset(){done=false;num=0;dest=ride=null;pos.set(0,0,startPos);targets.forEach(a=>{a.seen=false;a.p.visible=true});message()}
+ function visit(a){if(!a)return;dest={x:pool?a.x:a.side*1.94,z:a.z};message(labels[targets.indexOf(a)]+(pool?' 튜브':' 만나러 가요'))}
  follow.textContent=pool?'다음 튜브':'다음 친구'
- follow.onclick=()=>{if(!ride&&!done)visit(targets.find(a=>!a.seen))}
+ follow.onclick=()=>{if(!ride&&!done)visit(wanted())}
  if(pool)jump.onclick=()=>{if(ride||done)return;ride={path:slides[which++%2],time:0};dest=null;info.textContent='출발! 슈우웅~';tone(780)}
  function collect(a){
- if(a.seen||done)return
+ if(a.seen||done||stage===3&&a!==wanted())return
  a.seen=true;num++;tone(470+num*66);message(labels[targets.indexOf(a)]+(pool?' 튜브 획득!':' 안녕!'))
  if(pool)a.p.visible=false
  else{let star=shape(a.p,'r',gold,0,2.7,0,.27);star.name='badge'}
- if(num===6){
- done=true;bonusGift();cheer(true)
- popup('<h2>'+title+' 탐험 성공!</h2>'+prize()+'<p>⭐ +3</p>')
+ if(num===goal){
+ done=true;stop();bonusGift();cheer(true)
+ popup('<h2>'+title+' '+(stage===3?'모든 단계 성공!':stage+'단계 성공!')+'</h2>'+prize()+'<p>⭐ +3</p>')
+ if(stage<3)pop.append(button('다음 난이도 ▶ '+(stage+1)+'단계 · '+tag[stage+1],()=>go(stage+1),'advance'))
+ else pop.append(button('1단계부터 다시',()=>go(1),'advance'))
  row(pop,['동산으로','한 번 더'],i=>{pop.close();if(i)render();else home()},'')
  if(!pool)pop.append(button(jump.textContent,jump.onclick,'gold'))
  pop.oncancel=()=>home()
  }}
- const down=e=>{if(arrows.includes(e.key)&&!pop.open){e.preventDefault();keys.add(e.key);dest=null}},up=e=>keys.delete(e.key),stop=()=>{press=-1;keys.clear()}
+ const pad=$('#walkPad'),buttons=[...pad.children]
+ let pointer=null,heldAt=0,tapped=-1
+ const highlight=()=>buttons.forEach((b,i)=>b.classList.toggle('held',i===press||keys.has(arrows[i])))
+ function stop(){pointer=null;press=-1;keys.clear();highlight()}
+ function stepOnce(i){
+ if(ride||done||i<0||pop.open)return
+ dest={x:clamp(pos.x+[-1,0,0,1][i]*1.22,width),z:clamp(pos.z+[0,-1,1,0][i]*1.22,13)}
+ }
+ function steer(e){
+ if(pointer!==e.pointerId)return
+ const r=pad.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5
+ let i=Math.max(Math.abs(x),Math.abs(y))<.095?-1:Math.abs(x)>Math.abs(y)?(x<0?0:3):(y<0?1:2)
+ if(Math.max(Math.abs(x),Math.abs(y))>.73)i=-1
+ if(i!==press)tapped=-1
+ press=i;dest=null;highlight()
+ }
+ pad.onpointerdown=e=>{
+ if(pointer!==null||ride||done||pop.open)return
+ e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);heldAt=performance.now();steer(e);tapped=press
+ }
+ pad.onpointermove=steer
+ pad.onpointerup=e=>{
+ if(pointer!==e.pointerId)return
+ let i=press
+ pointer=null;press=-1;highlight()
+ if(i>=0&&tapped===i&&performance.now()-heldAt<190)stepOnce(i)
+ }
+ pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId)stop()}
+ pad.oncontextmenu=e=>e.preventDefault()
+ buttons.forEach((b,i)=>b.onclick=e=>{if(e.detail===0)stepOnce(i)})
+ const down=e=>{if(arrows.includes(e.key)&&!pop.open&&!ride&&!done){e.preventDefault();keys.add(e.key);dest=null;highlight()}},up=e=>{keys.delete(e.key);highlight()}
  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop)
- host.querySelectorAll('#walkPad button').forEach((b,i)=>{
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press=i;dest=null}
- b.onpointercancel=b.onlostpointercapture=b.onpointerup=()=>{press=-1}
- b.onclick=()=>{if(!ride&&!done)dest={x:clamp(pos.x+[-1,0,0,1][i]*1.4,width),z:clamp(pos.z+[0,-1,1,0][i]*1.4,13)}}
- })
  canvas.onpointerdown=e=>{
  if(ride||done)return
  const rect=canvas.getBoundingClientRect()
  ray.setFromCamera({x:(e.clientX-rect.left)*2/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},cam)
  let pick=targets.find(a=>!a.seen&&ray.intersectObject(a.p,true).length)
- if(pick){visit(pick);return}
+ if(pick){if(stage===3&&pick!==wanted()){tone(230);message();return}visit(pick);return}
  let v=ray.ray.intersectPlane(new T.Plane(new V(0,1,0),0),new V())
  if(v)dest={x:clamp(v.x,width),z:clamp(v.z,13)}
  }
@@ -1060,9 +1105,9 @@ async function explore(kind){
  const ro=new ResizeObserver(resize);ro.observe(host);resize()
  function frame(now){
  raf=requestAnimationFrame(frame)
- if(document.hidden||pop.open||now-last<30)return
+ if(document.hidden||pop.open){stop();return}if(now-last<30)return
  let dt=Math.min(.09,(now-last)/1000);last=now;elapsed+=dt
- const active=i=>Number(press===i||keys.has(arrows[i]))
+ const active=i=>Number((press===i&&(tapped<0||performance.now()-heldAt>=190))||keys.has(arrows[i]))
  let dx=active(3)-active(0),dz=active(2)-active(1)
  if(ride){
  ride.time+=dt;let u=Math.min(1,(ride.time/3.3)**1.55)
@@ -1090,6 +1135,8 @@ async function explore(kind){
  if(seen&&!pool)p.getObjectByName('badge').rotation.y=elapsed*2
  })
  bubbles.forEach((v,i)=>v.position.y=(elapsed*.73+i*1.7)%5)
+ marker.visible=stage===3&&!done&&!ride
+ if(marker.visible){let a=wanted();marker.position.set(a.p.position.x,(pool?1.2:3.4)+Math.sin(elapsed*4)*.16,a.z)}
  const focus=pos.z-(ride?1.2:cam.top*.27),y=ride?pos.y:0
  cam.position.set(0,14+y,focus+15);cam.lookAt(0,y,focus)
  gl.render(scene,cam)

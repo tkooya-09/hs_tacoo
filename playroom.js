@@ -343,7 +343,7 @@ function rideGarden(){
  }
  const jewel=node(rail);star(jewel,gold,0,0,0,.61);hoop(jewel,W,0,0,.03,.79,.08)
  function collectRide(){
- if(!seated||pause||locked)return
+ if(!seated||locked)return
  tone(680+got*55);arm=1;cheer();score.textContent=++got+' / '+goal
  if(got===goal){pause=true;finish()}
  }
@@ -376,12 +376,36 @@ let observer=new ResizeObserver(resize);observer.observe(host);resize()
 function bind(g,fn,name,drop=false){g.userData.action=fn;g.userData.drop=drop;g.userData.label=name;hot.push(g);return g}
 function tile(x,y,w,h,c,fn,name){let g=node(board,x,y,.08);box(g,c,0,0,.12,w,h,.34);if(fn)bind(g,fn,name);return g}
 function choice(text,fn,c=''){let b=button(text,fn,c);bar.append(b);return b}
-function tell(s,n='',total=''){msg.textContent=s;score.textContent=total?n+' / '+total:n;spokenHint=s;if(!familyMode)say(s);else if(!quiet&&sound&&window.speechSynthesis){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}}
-function wrong(){tone(212);msg.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],260)}
-function ok(){tone(710);if(!extra)cheer();else SiaTales.spark()}
+function tell(s,n='',total=''){msg.textContent=s;score.textContent=total?n+' / '+total:n;spokenHint=s;if(!spokenOnce&&!extra){spokenOnce=true;s=task[0]+' '+s}if(!familyMode)say(s);else if(!quiet&&sound&&window.speechSynthesis){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}}
+let misses=0,clue=()=>'',spokenOnce=false
+const task=SiaTales.stories[game]||['함께 놀자!',[
+'동물 위의 안내를 보고 먹이를 골라 줘.','색을 확인한 다음 물고기를 눌러 봐.','재료를 끌어 놓고 완성을 눌러.','왼쪽 맨 아래부터 차례로 따라 쌓아.','가운데와 같은 색을 찾아 봐.','별이 오는 줄로 비행기를 옮겨.','별이 오는 길로 움직여.','사진 두 장을 열고 위치를 기억해.'
+][game-36]]
+const head=root.querySelector('header h1'),guide=button('💡 도움',()=>{
+ if(busy||dead||pop.open)return
+ const tip=misses&&clue()||task[1]
+ popup('<h2>'+title+'</h2><p>'+task[0]+'</p><div style="border-radius:18px;padding:12px;background:#fff3cc;color:#573951">'+msg.textContent+'<p>'+tip+'</p></div>')
+ if(window.speechSynthesis)pop.append(button('🔊 듣기',()=>say(task[0]+' '+msg.textContent+'. '+tip,true)))
+ pop.append(button('계속 놀기',()=>{window.speechSynthesis?.cancel();pop.close()},'hot'))
+})
+guide.style.cssText='font-size:clamp(13px,2vmin,19px);padding:7px 10px;min-height:35px;background:#ffe8a0;color:#613451'
+head.parentNode.style.gridTemplateColumns='auto 1fr auto auto';head.after(guide);head.style.cssText='font-size:clamp(14px,3vmin,25px);text-align:center;white-space:normal;word-break:keep-all'
+const caption=document.createElement('div')
+caption.style.cssText='position:absolute;top:1%;left:2%;max-width:72%;background:#fff8ddf7;color:#473556;box-shadow:0 3px 0 #774b3826;border-radius:15px;line-height:1.32;padding:7px 10px;font-weight:800;word-break:keep-all;font-size:clamp(13px,2.1vmin,21px);z-index:4;pointer-events:none'
+caption.setAttribute('aria-live','polite');host.append(caption)
+let flashNo=0
+function tipShow(s,ms=4800){let k=++flashNo;caption.hidden=false;caption.textContent=s;later(()=>{if(k===flashNo)caption.hidden=true},ms)}
+function resetHelp(){misses=0;caption.hidden=true;flashNo++}
+if(!extra)tipShow('⭐ '+task[0],6000)
+function wrong(){tone(212);misses++
+ let s=(misses>1&&clue())||(game===21&&msg.textContent.includes('하나')?'지금 보이는 알부터 세고, 하나 더 생기면 다음 수, 깨어나면 앞 수야.':task[1])
+ tipShow('💡 '+s)
+ if(sound&&(!familyMode||!quiet)&&![31,41,42].includes(game))say(s)
+ msg.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],260)}
+function ok(){resetHelp();tone(710);if(!extra)cheer();else SiaTales.spark()}
 function after(fn,delay=420){let p=phase;later(()=>{if(!dead&&p===phase)fn()},delay)}
-function clear(){phase++;locked=false;board.clear();bar.replaceChildren();moves=[];hot=[];drag=null}
-function finish(){if(locked||busy||dead)return;locked=true;score.textContent='완료!'
+function clear(){if(spokenOnce)resetHelp();phase++;locked=false;board.clear();bar.replaceChildren();moves=[];hot=[];drag=null}
+function finish(){if(locked||busy||dead)return;resetHelp();locked=true;score.textContent='완료!'
  if(!extra){win();return}
  bonusGift();cheer(true);popup('<h2>'+title+' 성공!</h2>'+prize()+'<p>⭐ +3</p>');row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'');pop.oncancel=()=>home()
 }
@@ -446,7 +470,7 @@ function pairs3(){
  if(!open){open=g;return}
  let other=open;open=null
  if(other.userData.key===v){other.userData.found=g.userData.found=true;score.textContent=++count+' / '+n;ok();if(count===n)finish()}
- else{locked=true;after(()=>{flip(g,false);flip(other,false);locked=false},1000)}
+ else{wrong();locked=true;after(()=>{flip(g,false);flip(other,false);locked=false},1000)}
  },'카드 '+i)
  g.userData.key=v
  let back=star(g,0xffe377,0,0,.35,w*.27),front=node(g,0,0,.36)
@@ -460,7 +484,7 @@ function decorate3(){
  let pieces=[],sel=0,base=node(board,0,1,.06),parts=[]
  let goal=dress?3:paint?5:room?4:hard?6:4
  const colors=[0xff477d,0xffcc34,0x1dc89d,0x7258f1,0x4396fc,0xff8747]
- function instructions(){tell(dress?'모자와 옷, 신발을 끌어 입혀요':paint?'색을 고르고 공룡을 칠해요':room?'가구를 골라 방에 놓아요':pizza?'피자에 재료를 끌어 놓아요':'케이크에 장식을 끌어 놓아요',Math.min(goal,pieces.length),goal);done.disabled=pieces.length<goal}
+ function instructions(){tell(dress?'모자와 옷, 신발을 끌어 입혀요':paint?'색을 고르고 공룡을 칠해요':room?'가구를 골라 방에 놓아요':pizza?'피자에 재료를 끌어 놓아요':'케이크에 장식을 끌어 놓아요',Math.min(goal,pieces.length),goal);done.disabled=pieces.length<goal;if(!done.disabled)msg.textContent='다 꾸몄어! 완성을 눌러 줘'}
  const done=choice('완성!',finish,'hot')
  choice('처음부터',render)
  if(paint){
@@ -581,16 +605,23 @@ function pathGame(){
  const coding=game===35,n=hard?5:4,wall=hard?[1,6,8,13,15,16,18,21]:[2,4,9,11],end=n*n-1,delta=[-n,1,n,-1],ar=['↑','→','↓','←']
  let pos=0,queue=[],cells=[],runner
  const u=8.13/n
- putGrid(n*n,n,(i,x,y)=>{let g=tile(x,y,u-.1,u-.1,wall.includes(i)?0x62b16b:W,()=>{let d=delta.indexOf(i-pos);if(d<0)return wrong();queue=[d];move()},'칸 '+i);cells.push(g)
+ putGrid(n*n,n,(i,x,y)=>{let g=tile(x,y,u-.1,u-.1,wall.includes(i)?0x62b16b:W,()=>{if(coding&&hard){note('화살표를 고르고 출발을 눌러 줘');return}let d=delta.indexOf(i-pos);if(d<0)return wrong();queue=[d];move()},'칸 '+i);cells.push(g)
  if(wall.includes(i)){ball(g,L,0,0,.64,.58,.58,.62);ball(g,0xa1d956,.27,.2,.72,.38)}
  if(i===end)model(g,coding?15:1,0,0,.65,u*.38)
  },u*(n-1),u*(n-1))
  runner=model(board,coding?12:2,cells[0].position.x,cells[0].position.y,.84,u*.39)
+ clue=()=>{
+ let todo=[[pos,'']],seen=new Set([pos])
+ for(let [cell,first] of todo)for(let d=0;d<4;d++){
+ let j=cell+delta[d]
+ if(j<0||j>end||wall.includes(j)||seen.has(j)||Math.abs(j%n-cell%n)>1)continue
+ if(j===end)return '다음 한 칸은 '+(first||ar[d])+' 방향이야.'
+ seen.add(j);todo.push([j,first||ar[d]])}}
  function move(){
  if(!queue.length||locked)return
  let next=pos+delta[queue.shift()]
  if(next<0||next>end||wall.includes(next)||Math.abs(next%n-pos%n)>1){queue=[];score.textContent='';wrong();return}
- pos=next;tone();runner.position.set(cells[pos].position.x,cells[pos].position.y,.91)
+ resetHelp();pos=next;tone();runner.position.set(cells[pos].position.x,cells[pos].position.y,.91)
  if(pos===end)return finish()
  score.textContent=queue.map(i=>ar[i]).join('')
  if(queue.length){locked=true;after(()=>{locked=false;move()},330)}
@@ -624,7 +655,7 @@ function music(){
  function guideNotes(){tell(notes[tune[idx]]+' 건반을 눌러요',idx,tune.length);pads.forEach((g,i)=>g.children[g.children.length-1].visible=i===tune[idx])}
  function press(i){light(i)
  if(tune[idx]!==i){if(!piano)play();else wrong();return}
- if(++idx===tune.length){if(piano||tune.length===goal)return finish();tune.push(pick(seq(4)));play()}
+ resetHelp();if(++idx===tune.length){if(piano||tune.length===goal)return finish();tune.push(pick(seq(4)));play()}
  else if(piano)guideNotes()
  }
  if(piano){
@@ -642,9 +673,13 @@ function words(){
  const quiz=[['제부도에 걸어갈 때 열리는 길은?', '바닷길','하늘길','기찻길'],['화성 갯벌에 사는 친구는?','게','사자','기린'],['겨울 화성습지에 찾아오는 친구는?', '철새','펭귄','얼룩말'],['화성시의 공룡 캐릭터는?', '코리요','펭귄','돌고래'],['화성시에서 왕릉을 볼 수 있는 곳은?','융건릉','동물원','놀이터'],['궁평항에서 해가 질 때 볼 수 있는 것은?','노을','눈사람','무지개 떡']]
  let tasks=mix(game===25?quiz:alphabet),nums=mix(seq(hard?10:5)),rounds=hard?6:4
  function draw(){clear()
- let [word,k]=tasks[count],answers=[],goal,question
+ let [word,k]=tasks[count],answers=[],goal,question,explain="",insight=""
  if(game===21){
- let n=nums[count]+1;question='공룡알이 몇 개일까요?';goal=''+n;answers=mix([n,...mix(seq(hard?10:5).map(i=>i+1).filter(i=>i!==n)).slice(0,hard?3:2)]).map(String)
+ let n=nums[count]+1,change=hard&&count>=2?(n===10?-1:n===1?1:count%2?-1:1):0
+ question=change===0?'공룡알이 몇 개일까요?':change>0?'알이 하나 더 생기면 몇 개일까?':'하나가 깨어나면 남은 알은 몇 개일까?'
+ goal=String(n+change)
+ if(change){insight=n+'에서 하나 '+(change>0?'커져':'작아져')+'. '+goal+'개야.';explain=n+(change>0?' 더하기 ':' 빼기 ')+'1은 '+goal+'!'}
+ answers=mix([n+change,...mix(seq(hard?10:5).map(i=>i+1).filter(i=>i!==n+change)).slice(0,hard?3:2)]).map(String)
  seq(n).forEach(i=>model(board,17,spread(i%5,Math.min(5,n),7.9),n>5?2.55-2.18*Math.floor(i/5):1.64,.78,n===1?1.55:1,C[i%7]))
  }else if(game===22){
  question='그림에 맞는 낱말을 골라요';goal=word;answers=mix([word,...mix(alphabet.filter(a=>a[0]!==word)).slice(0,hard?3:2).map(a=>a[0])])
@@ -656,13 +691,27 @@ function words(){
  let s=model(board,k,0,1.4,1.25,2)
  let black=ball(s,D,0,0,0,.001).material;s.traverse(o=>{if(o.isMesh)o.material=black})
  }else{
- question='기차의 다음 칸은 무엇일까요?';let list=mix([7,8,10,11,13,14]).slice(0,hard?3:2),step=hard?6:5
- goal=list[step%list.length];answers=mix([goal,...mix([7,8,10,11,13,14].filter(v=>v!==goal)).slice(0,hard?3:2)])
- seq(step+1).forEach(i=>{let x=spread(i,step+1,9.4);box(board,C[4],x,.87,.18,1.39,1.47,.3);side(s=>disk(board,D,x+s*.43,.07,.23,.2));if(i===step)ink(board,'?',x,1.2,.4,1,1,'white');else model(board,list[i%list.length],x,1.21,.65,.61)})
+ let list=mix([7,8,10,11,13,14]).slice(0,hard?3:2),step=hard?6:5
+ if(hard&&count%3===1)list[1]=list[0]
+ if(hard&&count%3===2)list[2]=list[1]
+ let gap=hard?[6,5,4,3,1,2][count]:5
+ question=gap===step?'기차의 다음 칸은 무엇일까요?':'물음표에 숨은 그림은?'
+ let other=gap>=list.length?gap-list.length:gap+list.length
+ insight=(hard?'세':'두')+' 칸씩 반복돼. 왼쪽에서 '+(other+1)+'번째 칸과 같아.'
+ goal=list[gap%list.length]
+ explain=list.map(a=>alphabet.find(x=>x[1]===a)[0]).join(' · ')+' 순서야!'
+ answers=mix([goal,...mix([7,8,10,11,13,14].filter(v=>v!==goal)).slice(0,hard?3:2)])
+ seq(step+1).forEach(i=>{let x=spread(i,step+1,9.4);box(board,C[4],x,.87,.18,1.39,1.47,.3);side(s=>disk(board,D,x+s*.43,.07,.23,.2));if(i===gap)ink(board,'?',x,1.2,.4,1,1,'white');else model(board,list[i%list.length],x,1.21,.65,.61)})
  }
+ clue=()=>insight||(game===21?'한 줄에 다섯 개까지 있어. 모두 '+goal+'개야.':game===22?word+'! “'+word[0]+'”로 시작해.':game===25?'정답은 '+goal+'야. 함께 읽어 볼까?':'왼쪽에서 '+(answers.indexOf(goal)+1)+'번째 모양을 살펴봐.')
  tell(question,count,rounds)
  answers.forEach((a,i)=>{let w=answers.length===4?2.54:3.37
- let b=tile(spread(i,answers.length,answers.length===4?8.28:7.22),-2.56,w,2.38,W,()=>{if(a!==goal)return wrong();count++;if(count===rounds)finish();else advance(draw)},String(a))
+ let b=tile(spread(i,answers.length,answers.length===4?8.28:7.22),-2.56,w,2.38,W,()=>{if(a!==goal)return wrong()
+ resetHelp();count++
+ const reason=explain||(game===21?'알이 모두 '+goal+'개야!':game===22?word.split('').join(' · ')+'!':game===32?(hard?'세 칸':'두 칸')+'씩 똑같이 반복돼!':game===33?'테두리가 똑같아!':'맞았어! '+goal)
+ tipShow(reason,1250);tone(820);locked=true
+ if(sound&&(!familyMode||!quiet))say(reason)
+ after(()=>{locked=false;if(count===rounds)finish();else{ok();draw()}},1250)},String(a))
  if(typeof a==='string')ink(b,a,0,0,.34,w-.26,1.06)
  else model(b,a,0,0,.63,1,C[a%7])})
  }draw()
@@ -681,14 +730,14 @@ function hunt(){
  }
  if(diff){
  let idx=pick(seq(6)),list=mix([0,1,2,3,4,7,8,9,10,11,12,13]).slice(0,6)
- tell('양쪽에서 다른 물건을 찾아요',count,rounds)
+ clue=()=>'위에서 '+(1+Math.floor(idx/2))+'번째 줄 '+(idx%2?'오른쪽':'왼쪽')+'을 비교해 봐.';tell('양쪽에서 다른 물건을 찾아요',count,rounds)
  side(s=>{box(board,W,s*2.84,0,.13,5.39,7.97,.32);putGrid(6,2,(i,x,y)=>{
  let v=s===1&&i===idx?15:list[i],g=model(board,v,x+s*2.84,y,.83,.99);bind(g,()=>{if(i!==idx)return wrong();if(++count===rounds)finish();else advance(draw)},'짝 '+i)
  },2.56,5.31)})
  return
  }
  let list=mix([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]),idx=pick(seq(claw?8:16)),v=list[idx]
- tell((claw?'집게로 같은 인형을 뽑아요':'숲에서 같은 물건을 찾아요'),count,rounds)
+ clue=()=>'오른쪽 그림판의 '+(1+Math.floor(idx/4))+'번째 줄을 봐.';tell((claw?'집게로 같은 인형을 뽑아요':'숲에서 같은 물건을 찾아요'),count,rounds)
  let sample=tile(-4.12,0,2.62,3.6,W);model(sample,v,0,.3,.75,1.08);ink(sample,'찾아요',0,-1.12,.36,2,.66)
  let hook=node(board,1.52,3.53,1.45)
  if(claw){box(hook,D,0,2,.1,.18,4,.13);side(s=>box(hook,gold,s*.42,-.17,.17,.17,1,.18).rotation.z=s*.44)}
@@ -696,7 +745,7 @@ function hunt(){
  x+=1.5;if(claw)y-=.58
  if(!claw)for(let j=0;j<3;j++)ball(board,j%2?0x32ab76:0x6acd59,x+j*.46-.49,y-.59,.31,.45,.34,.27)
  let g=model(board,list[i],x,y,.78,claw?.97:.78)
- bind(g,()=>{if(i!==idx)return wrong();if(claw){let t0=time;locked=true;moves.push(t=>{let f=Math.min(1,(t-t0)*1.3);hook.position.x=x;hook.position.y=y+.69+4*f;g.position.y=y+4*f})}
+ bind(g,()=>{if(i!==idx)return wrong();locked=true;if(claw){let t0=time;locked=true;moves.push(t=>{let f=Math.min(1,(t-t0)*1.3);hook.position.x=x;hook.position.y=y+.69+4*f;g.position.y=y+4*f})}
  after(()=>{locked=false;if(++count===rounds)finish();else advance(draw)},claw?760:30)},'물건 '+i)
  },6.07,claw?3.75:5.85)
  }draw()
@@ -711,7 +760,7 @@ function build(){
  else if(block){box(g,c,0,0,0,2.02,.74,1);side(s=>disk(g,W,s*.5,0,.51,.12,.06))}
  else{ball(g,[0xe7473d,0xf1a64a,0xffd743,L][i],0,0,0,1.57,i===1?.51:.31,.76)}
  }
- function ask(){tell((ice?'아이스크림을 쌓아요 · '+names3[recipe[count]]:block?'왼쪽처럼 아래부터 쌓아요':'왼쪽처럼 햄버거를 쌓아요'),count,recipe.length)}
+ function ask(){clue=()=>'아래에서 왼쪽부터 '+(options.indexOf(recipe[count])+1)+'번째야.';tell((ice?'아이스크림을 쌓아요 · '+names3[recipe[count]]:block?'왼쪽처럼 아래부터 쌓아요':'왼쪽처럼 햄버거를 쌓아요'),count,recipe.length)}
  const y=i=>ice?-1.12+i*.88:-1.48+i*.94
  for(let s of [-1,1]){
  let x=2.64*s
@@ -723,7 +772,7 @@ function build(){
  let options=mix([...new Set(recipe)])
  options.forEach((i,j)=>{let b=tile(spread(j,options.length,8.18),-3.39,1.92,1.43,W,()=>{
  if(recipe[count]!==i)return wrong()
- put(board,i,2.64,y(count),.83);tone();if(++count===recipe.length)finish();else ask()},'재료 '+i);b.userData.drop=true;put(b,i,0,0,burger?.53:.71)})
+ resetHelp();put(board,i,2.64,y(count),.83);tone();if(++count===recipe.length)finish();else ask()},'재료 '+i);b.userData.drop=true;put(b,i,0,0,burger?.53:.71)})
  ask()
 }
 function errands(){
@@ -743,7 +792,7 @@ function errands(){
  else if(market){hoop(board,B,0,1.83,.21,1.65);box(board,0xd9924f,0,.77,.66,5.26,2.39,1);seq(count).forEach(j=>model(board,fruits[j],spread(j,count,3.8),1.7,1.53,.57))}
  else{disk(board,0x7950ab,0,1.24,.47,2.39,.78);disk(board,C[target],0,1.24,.92,2.07,.27);hoop(board,W,0,1.24,1.05,2.24,.06)
  for(let j=0;j<6;j++){let b=ball(board,W,Math.cos(j*4.2)*1.4,1.24+Math.sin(j*4.2)*1.4,1.12,.14);idle(b,.19)}}
- let opts=farm||vet?mix(seq(3)):mix([target,...mix(seq(6).filter(i=>i!==target)).slice(0,hard?3:2)])
+ clue=()=>'왼쪽에서 '+(opts.indexOf(target)+1)+'번째, '+words3[target]+'을 골라 봐.';let opts=farm||vet?mix(seq(3)):mix([target,...mix(seq(6).filter(i=>i!==target)).slice(0,hard?3:2)])
  opts.forEach((v,i)=>{let b=tile(spread(i,opts.length,8),-2.73,opts.length===4?2.42:3.26,2.14,W,()=>{if(v!==target)return wrong()
  if(++count===goal){if(farm||vet){star(board,gold,0,1,2.5,1.3)}finish()}else advance(draw)},words3[v])
  b.userData.drop=true

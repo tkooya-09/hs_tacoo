@@ -130,7 +130,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);parkExtras()
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
@@ -162,8 +162,39 @@ function offerChallenge(again=render,host=pop){
  if(hard)return
  host.append(button('다음 난이도 ▶ 도전',()=>{hard=true;set('challenge',true);if(pop.open)pop.close();again()},'advance'))
 }
+function continueTale(i){
+ const {order,stories,chapters,chapter}=SiaTales,step=order.indexOf(i),next=order[step+1],part=chapter(i)
+ const [intro,tip,end,ask,yes,no]=stories[i],mem=get('taleIdeas',{})
+ const shelf=document.createElement('section')
+ shelf.style.cssText='border-radius:19px;background:#eff8ff;color:#233961;padding:10px;margin:8px auto;line-height:1.5;word-break:keep-all'
+ pop.querySelector('.talePrize').after(shelf)
+ const playVoice=s=>{if(window.speechSynthesis){speechSynthesis.cancel();let a=new SpeechSynthesisUtterance(s);a.lang='ko-KR';a.rate=.87;speechSynthesis.speak(a)}}
+ const note=document.createElement('strong'),options=document.createElement('div')
+ note.textContent=ask;note.setAttribute('aria-live','polite')
+ const read=button('🔊 듣기',()=>playVoice(end+' '+ask+' '+options.innerText))
+ shelf.append(note,options)
+ if(window.speechSynthesis)shelf.append(read)
+ for(let a of mix([yes,no])){
+ let b=button(a,()=>{
+ if(a!==yes){b.disabled=true;note.textContent='다시 생각해 봐. '+ask;tone(250);return}
+ mem[i]=true;set('taleIdeas',mem);tone(930);SiaTales.spark()
+ options.replaceChildren();note.textContent='💡 맞았어! '+yes+' · 생각 도장 '+Object.keys(mem).length+' / 36'
+ read.onclick=()=>playVoice(ask+' '+yes)
+ })
+ options.append(b)
+ }
+ const done=chapters[part][2].filter(j=>wallet().won[j]).length
+ const mark=document.createElement('div')
+ mark.textContent=order.every(j=>wallet().won[j])?'🏆 이야기 36쪽을 모두 모았어!':done===6?'🏅 '+(part+1)+'장 완성!':(part+1)+'장 · 이야기 '+done+' / 6'
+ shelf.prepend(mark)
+ const remaining=order.find(j=>!wallet().won[j]),dest=next??remaining
+ let go=button(dest===undefined?'📖 처음부터 읽기':(next===undefined?'남은 이야기':(step+1)%6?'다음 이야기':(part+2)+'장 시작')+' ▶ '+names[dest],()=>{
+ window.speechSynthesis?.cancel();pop.close();if(dest===undefined)location.hash='book-0';else start(dest)
+ },'hot')
+ go.id='storyNext';shelf.after(go)
+}
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));continueTale(id);pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()

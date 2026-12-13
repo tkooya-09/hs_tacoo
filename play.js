@@ -26,8 +26,9 @@ function shop(){
  pop.insertAdjacentHTML('beforeend','<p class="muted">'+names.filter((_,i)=>w.won[i]).map(n=>'🏅 '+n).join(' · ')+'</p>');pop.append(button('돌아가기',()=>pop.close(),'hot'))
 }
 pop.onclose=()=>{if($('#stars'))$('#stars').textContent='⭐ '+wallet().stars;if($('#hat'))$('#hat').textContent=wallet().hat}
-function start(i){if(i>=20&&i<26){location.href='./?v=story1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
- if(location.hash==='#'+i)render();else location.hash=i}
+function legacyStudy(i){if(i>=20&&i<26){location.href='./?v=story1#'+['color','numbers','hangul','hidden','diff','quiz'][i-20];return}
+}
+function start(i){if(location.hash==='#'+i)render();else location.hash=i}
 function home(){if(location.hash.startsWith('#house-')&&!list){location.hash='house';return}if(location.hash.startsWith('#town-')&&!list){location.hash='town';return}if(location.hash)location.hash='';else render()}
 function cottage(){
  list=false
@@ -76,7 +77,7 @@ function town(){
  r.children[1].className='hot'
  return
  }
- let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];if(k>=20&&k<26)location.href='./?v=story1#'+['color','numbers','hangul','hidden','diff','quiz'][k-20];else location.hash='town-'+k},'')
+ let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];location.hash='town-'+k},'')
  r.firstChild.className='hot'
  }
  import('./town.js?v=house3').then(m=>{if(n!==serial)return;scene=m.mount(host,visit,neighbors);clean=()=>scene.destroy();main();if(backAtHouse&&!neighbors)scene.atHome()}).catch(()=>{if(n===serial){host.innerHTML=neighbors?'<div class="big">🚓 ✉️ 📚<br>🍎 ⛪</div>':'<div class="big">🏫 🏛️ 🚒<br>🏡 🥐 🏥</div>';main()}})
@@ -88,6 +89,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  delete root.dataset.land
+ if(enterRoom())return
  if(/^#book(?:-\d+)?$/.test(location.hash)){list=false;SiaTales.book(root,names,start);return}
  if(['#zoo','#sea','#pool'].includes(location.hash))return explore(location.hash.slice(1))
  if(['#zoo-play','#sea-play'].includes(location.hash))return habitat(location.hash==='#sea-play')
@@ -161,7 +163,7 @@ function offerChallenge(again=render,host=pop){
  host.append(button('다음 난이도 ▶ 도전',()=>{hard=true;set('challenge',true);if(pop.open)pop.close();again()},'advance'))
 }
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,7,12,16,18,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));let next=zones.flat().find(k=>!wallet().won[k]);if(next!==undefined)pop.append(button('새 도전 · '+names[next],()=>{pop.close();start(next)},'gold'));pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
@@ -745,13 +747,13 @@ function familyAlbum(){
  const stop=()=>{playing=false;clearInterval(timer);clearTimeout(wait);turn++}
  clean=()=>{stop();window.removeEventListener('keydown',keyboard);document.removeEventListener('visibilitychange',visibility)}
  $('#albumExit').onclick=()=>{list=false;location.hash=''}
- $('#pairPlay').onclick=cards
+ $('#pairPlay').onclick=()=>location.hash='photo3'
  function keyboard(e){if(pop.open||!$('#largePhoto'))return
  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')gallery()}
  function visibility(){if(document.hidden&&playing)toggle()}
  window.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',visibility)
  function gallery(){
- stop();$('#pairPlay').textContent='짝 맞추기';$('#pairPlay').onclick=cards
+ stop();$('#pairPlay').textContent='짝 맞추기';$('#pairPlay').onclick=()=>location.hash='photo3'
  let n=familyFrames().length
  host.innerHTML='<div class="albumIntro"><strong>'+(n?'사진 '+n+'장':'가족사진을 골라 보세요')+'</strong><div class="albumTools"></div></div><div class="photoTiles"></div>'
  const bar=$('.albumTools'),tiles=$('.photoTiles')
@@ -1143,6 +1145,26 @@ async function explore(kind){
  }
  raf=requestAnimationFrame(frame)
  clean=()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()});mats.forEach(m=>m.dispose());gl.dispose();gl.forceContextLoss()}
+}
+
+let originalRoute=''
+function enterRoom(){
+ let hash=location.hash,key=hash.replace(/^#(?:(?:town|house|yeon)-)?/,'')
+ let k=['color','numbers','hangul','hidden','diff','quiz'].indexOf(key)
+ let j=['zoo-play','sea-play','pie','burger','juice','airport','drive','photo3'].indexOf(key)
+ let n=k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
+ const legacy=originalRoute===hash
+ originalRoute=''
+ if(n===26||n===27||n<0)return false
+ if(legacy){
+ if(n===43){location.hash='album';return true}
+ if(n>=20&&n<=25){legacyStudy(n);return true}
+ return false
+ }
+ id=n<36?n:-1
+ if(typeof recent==='function'&&id>=0)recent(n)
+ toyRoom(n,()=>{originalRoute=hash;render()}).catch(e=>{console.error(e);if(location.hash===hash&&$('#say'))$('#say').textContent='원래 놀이로 이어갈 수 있어요'})
+ return true
 }
 
 window.onhashchange=render;render()

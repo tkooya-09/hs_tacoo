@@ -223,10 +223,10 @@ function siaCook(n){
  const back=button('되돌리기',()=>{if(undo.length){items=undo.pop();update()}})
  tools.append(button('처음부터',()=>{remember();items=[];update()}),back,button('그림 저장',()=>{let a=document.createElement('a');a.download=title+'.png';a.href=cv.toDataURL();a.click()}),button('완성!',()=>{
  if(burger?items.at(-1)?.[0]!==5:items.length<(hard?6:4))return nope(spokenHint)
- Bloom.log(n,hard,0,0,0,0)
+ SiaBistro.ready(burger?4:3,cv);Bloom.log(n,hard,0,0,0,0)
  if(n===10){win();return}
  busy=true;bonusGift();cheer(true);tone(820)
- later(()=>{popup('<h2>'+title+' 성공!</h2>'+prize()+'<p>⭐ +3</p>');pop.append(button(other,()=>location.hash=burger?'10':'burger'),button('한 번 더',()=>{items=[];set(key,items);render()},'hot'),button('동산으로',home));pop.oncancel=()=>home()},520)
+ later(()=>{popup('<h2>'+title+' 성공!</h2>'+prize()+'<p>⭐ +3</p>');SiaBistro.invite();pop.append(button(other,()=>location.hash=burger?'10':'burger'),button('한 번 더',()=>{items=[];set(key,items);render()},'hot'),button('동산으로',home));pop.oncancel=()=>home()},520)
  },'hot'))
  const ro=new ResizeObserver(draw);ro.observe(cv);clean=()=>{ro.disconnect();cancel()}
  update();say(spokenHint)

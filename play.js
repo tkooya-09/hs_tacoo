@@ -89,7 +89,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  delete root.dataset.land;hard=get('challenge',false)
- SiaDay.stop();if(/^#life(?:-[0-7])?$/.test(location.hash)){list=false;siaLife(location.hash==='#life'?-1:Number(location.hash.at(-1)));return}
+ SiaDay.stop();if(/^#life(?:-[0-7])?$/.test(location.hash)){list=false;const openStore=window.buyAfterSale;window.buyAfterSale=false;siaLife(location.hash==='#life'?-1:Number(location.hash.at(-1))).then(()=>{if(openStore&&location.hash==='#life')$('#coins')?.click()});return}
  if(location.hash==='#day'){SiaDay.menu();return}
  if(location.hash==='#heart'){Bloom.menu();return}
  if(location.hash==='#growth'){Bloom.report();pop.oncancel=()=>home();return}
@@ -131,7 +131,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  group.innerHTML=`<h2>${tags[k]} ${zoneNames[k]}<small>${ids.filter(i=>w.won[i]).length} / ${ids.length}</small></h2><div class="shelf"></div>`
  for(let i of ids){let pic=i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡',...extraIcons][i-20]+'</div>'
  group.lastChild.append(button(pic+names[i]+(w.won[i]?'<b aria-label="완료">🏅</b>':''),()=>start(i),w.won[i]?'won':''))}
- if(ids.includes(10))group.lastChild.append(button('<div class="big">🍔</div>햄버거 만들기',()=>location.hash='burger'))
+ if(ids.includes(10))group.lastChild.append(button('<div class="big">🍩</div>도넛 만들기',()=>location.hash='donut'),button('<div class="big">🏡</div>간식 가게',()=>location.hash='bistro'),button('<div class="big">🍔</div>햄버거 만들기',()=>location.hash='burger'))
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
@@ -199,7 +199,7 @@ function continueTale(i){
  go.id='storyNext';shelf.after(go);Bloom.decorate(i,go)
 }
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
- later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));continueTale(id);pop.oncancel=()=>{busy=false;home()}},520)}
+ later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([2,10,28].includes(id))SiaBistro.invite();if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));continueTale(id);pop.oncancel=()=>{busy=false;home()}},520)}
 function puzzle(fossil=false){
  let pic=fossil?19:pick([2,3,4,8,10,11,12,20,21,22]),n=fossil?2:hard?4:3,pieces=mix(seq(n*n)),first=-1
  if(pieces.every((v,i)=>v===i))pieces.reverse()
@@ -247,8 +247,9 @@ function decorate(){
  const key='design'+id,positionsKey=key+'Positions'
  const original=cake?[[205,198,84],[443,277,83],[330,84,110]]:room?[[260,311,212],[516,335,119],[329,93,130]]:[[330,60,104],[330,276,182],[436,250,99]]
  let values=get(key,['','','']),pos=get(positionsKey,original.map(v=>v.slice())),drag=null,lastTap=0
+ let salon=get('salonPair',[0,0])
  let style=get('cakeStyle',[0,0]);let pieces=cake?get('cakePieces',values.map((v,i)=>v&&[i,v,...pos[i]]).filter(Boolean)):[],historyStack=[]
- function remember(){historyStack.push(dress?[values.slice(),pos.slice()]:[pieces.slice(),style.slice()]);if(historyStack.length>40)historyStack.shift()}
+ function remember(){historyStack.push(dress?[values.slice(),pos.slice(),salon.slice()]:[pieces.slice(),style.slice()]);if(historyStack.length>40)historyStack.shift()}
  function place(i,v,x,y,idx=-1){
  if(idx<0&&pieces.length>=36)return nope('장식이 가득 찼어요. 장식을 눌러 빼 보세요')
  remember()
@@ -263,12 +264,12 @@ function decorate(){
  const bound=(n,m)=>Math.min(m-size/2,Math.max(size/2,n))
  pieces.push([i,v,bound(x,660),bound(y,450),size]);update();tone(605+i*120)
  }
- const g=panel(dress?'머리, 옷, 소품을 하나씩 누르거나 끌어 봐요':room?'가구를 방 안으로 끌어 놓으세요':'장식을 누르거나 끌어 봐요. 케이크 위에서 누르면 빠져요','<div class="stage"><canvas></canvas></div><div class="tray"></div>')
+ const g=panel(dress?'머리 모양이나 모자, 옷, 소품을 골라요':room?'가구를 방 안으로 끌어 놓으세요':'장식을 누르거나 끌어 봐요. 케이크 위에서 누르면 빠져요','<div class="stage"><canvas></canvas></div><div class="tray"></div>')
  root.classList.add('studio')
  const stage=g.firstChild,tray=g.lastChild,cv=stage.firstChild,c=cv.getContext('2d'),tools=$('#play>.row'),header=$('header')
  let scale=1,dx=0,dy=0
  cv.setAttribute('aria-label',names[id]+' 꾸미기 화면')
- function save(){set(key,values);set(positionsKey,pos)}
+ function save(){set(key,values);set(positionsKey,pos);if(dress)set('salonPair',salon)}
  function refresh(){
  let r=stage.getBoundingClientRect(),ratio=Math.min(2,2048/Math.max(r.width,r.height))
  if(!r.width||!r.height)return
@@ -329,14 +330,14 @@ function decorate(){
  for(let s of [-1,1]){
  let x=330+s*Math.min(172,(right-left)*.30)
  icon('✨',x,114,38);icon('✨',x+s*24,285,28)
- oval(330+s*75,172,39,71,hair);oval(330+s*85,215,36,35,hair)
+ 
  }
- oval(330,143,90,93,hair)
+ SiaSalon.hair(c,salon[0],false)
  for(let s of [-1,1]){
  let x=330+s*24
  box(x-12,284,24,103,12,skin)
  box(x-12,342,24,44,9,'#fff7eb')
- oval(x+s*4,383,23,13,'#bf3770');oval(x+s*4,380,22,11,'#f05c90')
+ 
  c.save();c.translate(330+s*32,220);c.rotate(-s*.74);box(-10,-5,20,78,10,skin);oval(0,71,13,14,skin);c.restore()
  }
  box(312,190,36,46,13,skin)
@@ -349,8 +350,7 @@ function decorate(){
  if(values[1])gown(SiaStyle.looks.indexOf(values[1]),pos[1][0],pos[1][1])
   for(let s of [-1,1])oval(330+s*78,153,15,18,skin)
  oval(330,142,81,73,grad(330,72,0,145,'#ffe7bd','#ffc39f'))
- path('M246 147C238 15 425 19 415 147 Q384 132 366 91 Q330 130 273 122L255 152Z',hair)
- path('M264 106Q286 58 352 77Q300 79 264 106','#a05c55')
+ SiaSalon.hair(c,salon[0],true);SiaSalon.shoes(c,salon[1])
  for(let s of [-1,1]){
  let x=330+s*33
  oval(x,152,10,14,'#472538');oval(x-3,147,3.7,4,'white');oval(x+s*17,173,12,7,'#ff9793')
@@ -448,11 +448,11 @@ function decorate(){
  for(let b of line.children){b.dataset.slot=i;b.setAttribute('aria-label',labels[i]+' '+b.textContent);b.onpointerdown=e=>{lastTap=0;begin(e,i,b.textContent,false)};bind(b)}
  let lab=document.createElement('label');lab.textContent=labels[i];line.prepend(lab)
  })
- const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake||dress)remember();if(cake){pieces=[];style=[0,0]}values=['','',''];pos=original.map(v=>v.slice());update()}}
- const undo=button('되돌리기',()=>{if(historyStack.length){if(dress){[values,pos]=historyStack.pop()}else {[pieces,style]=historyStack.pop()}update()}})
+ const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake||dress)remember();if(dress)salon=[0,0];if(cake){pieces=[];style=[0,0]}values=['','',''];pos=original.map(v=>v.slice());update()}}
+ const undo=button('되돌리기',()=>{if(historyStack.length){if(dress){[values,pos,salon]=historyStack.pop()}else {[pieces,style]=historyStack.pop()}update()}})
  if(cake||dress)tools.replaceChild(undo,tools.children[1])
  const a=document.createElement('a');a.download=names[id]+'.png';a.textContent='그림 저장';a.onclick=()=>a.href=cv.toDataURL('image/png')
- tools.className='tools';tools.append(a,button('완성!',()=>(cake?pieces.length>0:values.every(Boolean))?win():nope(cake?'장식을 하나 올려 보세요':'줄마다 하나씩 골라요'),'hot'))
+ tools.className='tools';tools.append(a,button('완성!',()=>(cake?pieces.length>0:dress?(salon[2]||values[0])&&values[1]&&values[2]:values.every(Boolean))?(cake&&SiaBistro.ready(2,cv),win()):nope(cake?'장식을 하나 올려 보세요':'줄마다 하나씩 골라요'),'hot'))
  let fs=button('전체 화면',async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
  catch{nope('이 브라우저에서는 전체 화면을 열 수 없어요')}
@@ -464,6 +464,13 @@ function decorate(){
  choose.id='styleChoice'
  choose.style.cssText='position:absolute;top:2%;right:2%;z-index:3;font-size:clamp(14px,2.3vmin,24px);padding:8px 13px;min-height:41px'
  stage.append(choose)
+ if(dress){
+ let bar=document.createElement('div');bar.style.cssText='position:absolute;top:2%;left:2%;display:grid;gap:9px'
+ ;['머리 20종','신발 20종'].forEach((t,m)=>{
+ let b=button(t,()=>SiaSalon.pick(m,salon[m],i=>{remember();salon[m]=i;if(!m)salon[2]=true;update();tone(730)}),'gold')
+ b.id=m?'shoePick':'hairPick';b.style.cssText='font-size:clamp(13px,2.2vmin,22px);min-height:40px;padding:5px 9px';bar.append(b)
+ });stage.append(bar)
+ }
  }
  let ro=new ResizeObserver(refresh);ro.observe(stage);refresh();update()
  clean=()=>{cancel();ro.disconnect();document.removeEventListener('fullscreenchange',state)}
@@ -1238,6 +1245,8 @@ function enterRoom(){
  let n=/^day-[0-4]$/.test(key)?50+Number(key.at(-1)):/^heart-[0-5]$/.test(key)?44+Number(key.at(-1)):k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
  const legacy=originalRoute===hash
  originalRoute=''
+ if(key==='bistro'){SiaBistro.shopView();return true}
+ if(key==='donut'||n===28){hard=Bloom.level(28);if(n===28&&typeof recent==='function')recent(n);siaDessert(n===28);return true}
  if(n<0)return false
  if(n===10||n===38||n===39){hard=Bloom.level(n);if(n===10&&typeof recent==='function')recent(n);siaCook(n);return true}
  if(n===2||n===4){

@@ -1,12 +1,12 @@
 async function toyRoom(game,classic){
 const ticket=serial,extra=game>=36
-let attempts=0,helps=0,totalAnswers=0,firstAnswers=0;const social=game>=44;const title=social?Bloom.scenes[game-44][1]:names[game]||['동물 먹이 주기','바다 친구 찾기','피자 굽기','햄버거','과일주스','공항 여행','섬 드라이브','사진 짝 맞추기'][game-36]
+let attempts=0,helps=0,totalAnswers=0,firstAnswers=0;const daily=game>=50,dayStart=SiaDay.dayNum(),social=game>=44&&!daily;const title=daily?SiaDay.labels[game-50]:social?Bloom.scenes[game-44][1]:names[game]||['동물 먹이 주기','바다 친구 찾기','피자 굽기','햄버거','과일주스','공항 여행','섬 드라이브','사진 짝 맞추기'][game-36]
 const forest=[3,6,12,13,17,19,21,22,23,24,25,36].includes(game),blue=[7,9,18,30,37,41,42].includes(game),space=[15,31,34,35].includes(game)
 root.className='toyroom '+(forest?'grass':blue?'blue':space?'cosmos':'peach')
 root.innerHTML='<header><button id="trBack">‹ 동산</button><h1>'+title+'</h1><button id="trStar" class="gold">⭐ '+wallet().stars+'</button></header><div class="trMsg"><strong id="say" aria-live="polite">놀이를 준비해요</strong><b id="count3"></b></div><div id="stage3"></div><div id="picks3"></div><footer><button id="turn3" aria-label="시점 돌리기">↻ 시점</button><button onclick="render()">다시 하기</button><button id="old3">원래 놀이</button><button id="all3">전체 놀이</button></footer>'
 $('#trBack').onclick=()=>{if(extra)location.hash=game===36?'zoo':game===37?'sea':game<41?'cafe':game===43?'album':'';else home()}
 $('#all3').onclick=()=>{list=true;location.hash=''}
-$('#old3').onclick=classic;$('#trStar').onclick=shop
+$('#old3').onclick=classic;$('#trStar').onclick=()=>{SiaDay.stop();shop()}
 let T,gl
 const host=$('#stage3'),bar=$('#picks3'),msg=$('#say'),score=$('#count3')
 try{T=await import('./assets/three.js');if(serial!==ticket)return
@@ -378,12 +378,12 @@ function tile(x,y,w,h,c,fn,name){let g=node(board,x,y,.08);box(g,c,0,0,.12,w,h,.
 function choice(text,fn,c=''){let b=button(text,fn,c);bar.append(b);return b}
 function tell(s,n='',total=''){msg.textContent=s;score.textContent=total?n+' / '+total:n;spokenHint=s;if(!spokenOnce&&!extra){spokenOnce=true;s=task[0]+' '+s}if(!familyMode)say(s);else if(!quiet&&sound&&window.speechSynthesis){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}}
 let misses=0,clue=()=>'',spokenOnce=false
-const task=social?['친구의 마음을 생각해 봐.',Bloom.scenes[game-44][7]]:SiaTales.stories[game]||['함께 놀자!',[
+const task=daily?['오늘도 함께 놀자!',game===54?'한 사람은 단서를 주고 다른 사람은 그림을 골라.':'말하기를 누르고 답이나 번호를 말해 봐. 손으로 골라도 돼.']:social?['친구의 마음을 생각해 봐.',Bloom.scenes[game-44][7]]:SiaTales.stories[game]||['함께 놀자!',[
 '동물 위의 안내를 보고 먹이를 골라 줘.','색을 확인한 다음 물고기를 눌러 봐.','재료를 끌어 놓고 완성을 눌러.','왼쪽 맨 아래부터 차례로 따라 쌓아.','가운데와 같은 색을 찾아 봐.','별이 오는 줄로 비행기를 옮겨.','별이 오는 길로 움직여.','사진 두 장을 열고 위치를 기억해.'
 ][game-36]]
 const head=root.querySelector('header h1'),guide=button('💡 도움',()=>{
  if(busy||dead||pop.open)return
- helps++;const tip=misses&&clue()||task[1]
+ SiaDay.stop();helps++;const tip=misses&&clue()||task[1]
  popup('<h2>'+title+'</h2><p>'+task[0]+'</p><div style="border-radius:18px;padding:12px;background:#fff3cc;color:#573951">'+msg.textContent+'<p>'+tip+'</p></div>')
  if(window.speechSynthesis)pop.append(button('🔊 듣기',()=>say(task[0]+' '+msg.textContent+'. '+tip,true)))
  pop.append(button('계속 놀기',()=>{window.speechSynthesis?.cancel();pop.close()},'hot'))
@@ -407,6 +407,7 @@ function after(fn,delay=420){let p=phase;later(()=>{if(!dead&&p===phase)fn()},de
 function clear(){if(spokenOnce)resetHelp();phase++;locked=false;board.clear();bar.replaceChildren();moves=[];hot=[];drag=null}
 function finish(){if(locked||busy||dead)return;resetHelp();locked=true;score.textContent='완료!'
  Bloom.log(game,hard,attempts,helps,totalAnswers,firstAnswers)
+ if(daily){SiaDay.stop();SiaDay.done(game-50,dayStart);return}
  if(social){
  bonusGift();cheer(true);let d=Bloom.read(),n=Object.keys(d.social).length
  popup('<h2>💗 '+title+'</h2><p>'+Bloom.scenes[game-44][11]+'</p><p>마음 도장 '+n+' / 6 · ⭐ +3</p>')
@@ -440,7 +441,7 @@ cv.onpointermove=e=>{if(!drag||drag.id!==e.pointerId||!drag.g.userData.drop)retu
  drag.g.position.copy(drag.v).add(v.sub(drag.offset));drag.g.position.z=1.45}
 cv.onpointercancel=()=>{if(drag)drag.g.position.copy(drag.v);drag=null}
 cv.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;let {g,x,y}=drag,pt=plane(e);cv.onpointercancel();if(!locked&&!busy&&pt&&hot.includes(g))use(g,pt,Math.hypot(e.clientX-x,e.clientY-y)>9)}
-clean=()=>{leavePlaza();dead=true;cancelAnimationFrame(raf);observer.disconnect();for(let g of geos.values())g.dispose();for(let m of mats.values())m.dispose();for(let m of textures.values())m.map.dispose();sun.shadow.dispose();gl.dispose();gl.forceContextLoss()}
+clean=()=>{SiaDay.stop();leavePlaza();dead=true;cancelAnimationFrame(raf);observer.disconnect();for(let g of geos.values())g.dispose();for(let m of mats.values())m.dispose();for(let m of textures.values())m.map.dispose();sun.shadow.dispose();gl.dispose();gl.forceContextLoss()}
 function idle(g,a=.1){let y=g.position.y,x=g.position.x;moves.push(t=>{g.position.y=y+Math.sin(t*2+x)*a})}
 function spread(i,n,w=9){return n<2?0:(i/(n-1)-.5)*w}
 function putGrid(count,cols,run,w=9,h=6){let rows=Math.ceil(count/cols);seq(count).forEach(i=>run(i,spread(i%cols,cols,w),-spread(Math.floor(i/cols),rows,h)))}
@@ -825,6 +826,90 @@ function runner(){
  moves.push((t,dt)=>{if(locked)return;z-=dt*(hard?3.9:2.4);target.position.y=z;target.rotation.z=t*1.45
  if(z<-2.06){if(need===lane){ok();if(++count===goal)return finish()}else wrong();renew()}})
 }
+function dailyRoom(){
+ const j=game-50,n=dayStart,rounds=SiaDay.list(j,n),duo=j===4
+ let index=0,confirmMic=false
+ const replay=$('#old3')
+ replay.textContent='🔊 듣기'
+ $('#trBack').textContent='‹ 오늘';$('#trBack').onclick=()=>location.hash='day'
+ function show(s){tipShow(s,5800)}
+ function draw(){
+ clear();resetHelp()
+ const data=rounds[index],giver=index%2?'시아':'아빠',finder=index%2?'아빠':'시아'
+ let [friend,q,yes,no,reason,hint,left,right]=data
+ let opts,go=false
+ if(duo){
+ yes=data[0];no=SiaDay.clues[(n+3*index+5)%8][0];q=finder+' 차례 · 들은 보물을 찾아 줘!'
+ reason='정답은 '+yes+'! 열쇠를 찾았어.';hint=data[2]
+ box(board,B,0,1,.67,4,2.22,1,.34);box(board,0xe49836,0,2.14,.7,4.23,.77,1.06)
+ box(board,gold,0,1.54,1.3,.88,.94,.21);ball(board,D,0,1.56,1.43,.19)
+ for(let k=0;k<4;k++)star(board,k<index?gold:W,k-1.5,.49,1.24,.36)
+ const a=model(board,1,-3.64,1.26,.99,1.21),b=model(board,2,3.64,1.26,.99,1.21)
+ idle(a);idle(b)
+ }else if(j===2){
+ box(board,0x4b5672,0,1.38,.25,10.6,3.9,.32)
+ for(let i=0;i<7;i++)box(board,W,-1.38,.08+i*.44,.49,2.5,.25,.1)
+ box(board,D,-4,1.62,.68,1.46,3.44,.59)
+ disk(board,index===0?0xff4050:0x754658,-4,2.45,1.06,.55)
+ disk(board,index?0x28f682:0x39716e,-4,.86,1.06,.55)
+ let car=model(board,14,2.53,1.48,1.1,1.33,C[2]),bunny=model(board,1,-1.42,-.34,1,.68)
+ moves.push(t=>{if(index===1&&!go)car.position.x=2.46+Math.cos(t*2)*1.13
+ if(index===2&&go)bunny.position.y=Math.min(3.02,bunny.position.y+.076)})
+ }else{
+ const who=model(board,friend,0,1.27,1.1,1.56)
+ moves.push(t=>{who.position.y=1.25+Math.sin(t*(go?8:2))*(go?.23:.09);who.rotation.z=.09*Math.sin(t*2)})
+ if(j===1){
+ if(q.includes('간식')){box(board,0x61c4ef,2.91,.75,.57,1.65,1.03,.63);seq(6).forEach(i=>idle(ball(board,0xcafaff,2.15+i%3*.67,1.68+.84*Math.floor(i/3),.87,.17+.1*(i%2)),.23))}
+ else if(q.includes('잠잘')){box(board,teal,2.86,1.12,.67,.32,2.86,.39);seq(6).forEach(i=>box(board,W,2.57,1.78+i*.14,.69,.54,.1,.32))}
+ else{let box3=box(board,0xc98851,3,1.21,.62,2.4,1.65,.5);box(board,gold,3,1.98,.93,2.6,.29,.35);model(board,12,-3,1.22,.9,.91)}
+ }else if(j===3){idle(model(board,left,3,1.4,1,.89));star(board,gold,-3,1.5,.67,.63)}
+ }
+ opts=mix([yes,no]);score.textContent=index+' / '+rounds.length
+ const speakQuestion=()=>q+' 첫 번째, '+opts[0]+'. 두 번째, '+opts[1]+'.'
+ function answer(a){
+ if(locked||pop.open||dead)return
+ SiaDay.stop();window.speechSynthesis?.cancel()
+ if(a!==yes){attempts++;misses++;tone(230);show('💡 '+hint);Bloom.listen(hint);return}
+ if(!misses)firstAnswers++;totalAnswers++
+ locked=true;go=true;resetHelp();tone(850);SiaTales.spark()
+ msg.textContent=reason;score.textContent=(index+1)+' / '+rounds.length;Bloom.listen(reason)
+ replay.onclick=()=>Bloom.listen(reason,true)
+ bar.replaceChildren()
+ choice(index===rounds.length-1?(duo?'보물 상자 열기':'별 받기'):duo?'역할 바꾸기':'다음 ▶',()=>{locked=false;if(++index===rounds.length)finish();else draw()},'hot')
+ }
+ function reveal(){
+ bar.replaceChildren();msg.textContent=q
+ opts.forEach((a,k)=>{
+ const t=tile(k?2.64:-2.64,-2.36,5,2.26,k?0xffdea0:0xaee6ff,()=>answer(a),a)
+ const pic=duo?SiaDay.clues.find(v=>v[0]===a)[1]:j===0?(a===yes?left:right):null
+ if(pic!==null){const g=model(t,pic,0,.32,.79,.81,pic===7?C[0]:null);idle(g,.064)}
+ ink(t,a,0,pic===null?0:-.74,.42,4.67,pic===null?.87:.65)
+ const b=choice(a,()=>answer(a));b.style.cssText='font-size:clamp(14px,2.6vmin,21px);padding:9px;max-width:47%;line-height:1.16'
+ })
+ if(!duo){
+ const mic=choice('🎤 말하기',()=>{
+ const begin=()=>SiaDay.speak(opts,answer,show,mic)
+ if(confirmMic){begin();return}
+ popup('<h2>🎤 보호자와 함께</h2><p>시작을 누르면 최대 13초간 들어요. 게임은 목소리를 저장하거나 전송하지 않아요.</p><p>기기에서 한국어 인식이 되면 답이나 번호를 말해요. 지원되지 않으면 원하는 답에 노란 테두리가 올 때 “네!”라고 말해요. 이 모드는 주변 소리에도 반응해요.</p>')
+ pop.append(button('손으로 고르기',()=>pop.close()),button('마이크 시작',()=>{confirmMic=true;pop.close();begin()},'hot'))
+ },'hot')
+ mic.style.cssText='font-size:16px;padding:9px'
+ }
+ replay.onclick=()=>{SiaDay.stop();Bloom.listen(speakQuestion(),true)}
+ Bloom.listen(speakQuestion())
+ }
+ if(duo){
+ msg.textContent=giver+' 차례 · '+finder+'는 잠깐 눈을 감아 줘!'
+ replay.onclick=()=>Bloom.listen(msg.textContent,true);Bloom.listen(msg.textContent)
+ choice(giver+'만 단서 보기',()=>{
+ popup('<h2>🔑 '+giver+'가 알려 줄 차례</h2><p>정답은 '+yes+'!</p><p>이름은 말하지 말고 이렇게 설명해 줘.</p><h3>“'+hint+'”</h3>')
+ pop.append(button('🔊 단서만 듣기',()=>Bloom.listen(hint,true)),button('가리고 '+finder+'에게 건네기',()=>{pop.close();reveal()},'hot'))
+ })
+ }else reveal()
+ }
+ draw()
+}
+
 function heart3(){
  let j=game-44,data=Bloom.scenes[j],turn=0
  function draw(){
@@ -868,6 +953,7 @@ function heart3(){
 }
 
 switch(game){
+ case 50:case 51:case 52:case 53:case 54:dailyRoom();break
  case 44:case 45:case 46:case 47:case 48:case 49:heart3();break
  case 26:case 27:rideGarden();break
  case 0:puzzle3();break

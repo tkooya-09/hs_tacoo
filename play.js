@@ -89,6 +89,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  delete root.dataset.land;hard=get('challenge',false)
+ SiaDay.stop();if(location.hash==='#day'){SiaDay.menu();return}
  if(location.hash==='#heart'){Bloom.menu();return}
  if(location.hash==='#growth'){Bloom.report();pop.oncancel=()=>home();return}
  if(enterRoom())return
@@ -132,7 +133,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button style="background:#fff0bf;color:#853453" onclick="location.hash='heart'"><span>💕</span>마음 놀이</button><button class="albumOpen"  onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);if(!matchMedia('(max-height:520px) and (orientation:landscape)').matches)$('#map').style.gridTemplateColumns='repeat(7,minmax(0,1fr))';parkExtras()
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button style="background:#fff0bf;color:#853453" onclick="location.hash='heart'"><span>💕</span>마음 놀이</button><button onclick="location.hash='day'" style="background:#ffda72;color:#65401b"><span>🌤️</span>오늘 모험</button><button class="albumOpen"   onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);if(!matchMedia('(max-height:520px) and (orientation:landscape)').matches)$('#map').style.gridTemplateColumns='repeat(8,minmax(0,1fr))';parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
@@ -1242,7 +1243,7 @@ function enterRoom(){
  let hash=location.hash,key=hash.replace(/^#(?:(?:town|house|yeon)-)?/,'')
  let k=['color','numbers','hangul','hidden','diff','quiz'].indexOf(key)
  let j=['zoo-play','sea-play','pie','burger','juice','airport','drive','photo3'].indexOf(key)
- let n=/^heart-[0-5]$/.test(key)?44+Number(key.at(-1)):k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
+ let n=/^day-[0-4]$/.test(key)?50+Number(key.at(-1)):/^heart-[0-5]$/.test(key)?44+Number(key.at(-1)):k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
  const legacy=originalRoute===hash
  originalRoute=''
  if(n<0)return false

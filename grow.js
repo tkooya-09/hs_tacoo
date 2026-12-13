@@ -20,7 +20,7 @@ const read=()=>parkStore.get('bloom1',{events:[],votes:{},ends:[],levels:{},soci
 const save=d=>parkStore.set('bloom1',d)
 const auto=()=>parkStore.get('autoBloom',true)
 const flexible=[0,1,2,5,7,10,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35]
-const label=g=>g>=44?scenes[g-44][1]:names[g]
+const label=g=>g>=50?SiaDay.labels[g-50]:g>=44?scenes[g-44][1]:names[g]
 const level=g=>auto()&&flexible.includes(g)?(read().levels[g]??get('challenge',false)):get('challenge',false)
 function log(g,h,errors,helps,total,first){
  if(g>=36&&g<44)return
@@ -32,7 +32,7 @@ function log(g,h,errors,helps,total,first){
  }
  events.push({g,h,errors,helps,total,first,date:new Date().toLocaleDateString('sv-SE'),next:levelText(d,g,h)})
  d.events=events.slice(-120)
- if(g>=44)d.social[g-44]=true
+ if(g>=44&&g<50)d.social[g-44]=true
  save(d)
 }
 function levelText(d,g,h){return !flexible.includes(g)?'기본':(auto()?(d.levels[g]??h):h)?'도전':'쉬움'}
@@ -45,7 +45,7 @@ function report(){
  const grouped=Array.from(new Set(items.slice().reverse().map(e=>e.g)))
  const helpGame=[...items].reverse().find(e=>e.errors>=2||e.helps)
  const suggestion=helpGame?'다음에는 '+label(helpGame.g)+'에서 “어떤 단서를 먼저 봤어?”라고 물어보고 함께 한 번 더 해 보세요.':items.length?'가장 기억나는 놀이를 아이가 직접 설명해 보게 해 주세요.':'놀이를 한 판 마치면 이곳에 첫 기록이 생겨요.'
- popup('<h2>🌱 성장 보고서</h2><div style="text-align:left;word-break:keep-all;line-height:1.55"><b>최근 '+items.length+'판 · 3D 놀이</b><p>다시 시도하거나 도움을 누르지 않고 완료한 놀이 '+solo+'판<br>다시 시도 '+sum('errors')+'회 · 도움 버튼 '+sum('helps')+'회</p><p>'+ (sum('total')?'학습 퀴즈 첫 시도 정답 '+sum('first')+' / '+sum('total')+'문항':'학습 퀴즈 첫 시도 기록은 아직 없어요.')+'</p><p>마음 놀이 '+Object.keys(d.social).length+'/6 · 생각 도장 '+Object.keys(get('taleIdeas',{})).length+'/36 · 결말 '+d.ends.length+'/3</p><div style="background:#e1f6ed;padding:12px;border-radius:16px">'+suggestion+'</div></div>')
+ popup('<h2>🌱 성장 보고서</h2><div style="text-align:left;word-break:keep-all;line-height:1.55"><b>최근 '+items.length+'판 · 3D 놀이</b><p>다시 시도하거나 도움을 누르지 않고 완료한 놀이 '+solo+'판<br>다시 시도 '+sum('errors')+'회 · 도움 버튼 '+sum('helps')+'회</p><p>'+ (sum('total')?'퀴즈·미션 첫 시도 정답 '+sum('first')+' / '+sum('total')+'문항':'퀴즈·미션 첫 시도 기록은 아직 없어요.')+'</p><p>오늘 미션 '+SiaDay.plan().filter(i=>SiaDay.daily().marks.includes(i)).length+'/3 · 마음 놀이 '+Object.keys(d.social).length+'/6 · 생각 도장 '+Object.keys(get('taleIdeas',{})).length+'/36 · 결말 '+d.ends.length+'/3</p><div style="background:#e1f6ed;padding:12px;border-radius:16px">'+suggestion+'</div></div>')
  const table=document.createElement('div')
  for(let g of grouped){
  let a=items.filter(e=>e.g===g),last=a.at(-1),r=document.createElement('p')
@@ -56,7 +56,7 @@ function report(){
  pop.append(button('자동 난이도 '+(auto()?'켜짐':'꺼짐'),()=>{set('autoBloom',!auto());report()},'hot'))
  pop.insertAdjacentHTML('beforeend','<p style="font-size:15px">난이도가 바뀌는 놀이는 쉬움에서 두 판 연속 재시도와 도움 없이 마치면 도전으로 올라가요. 도전에서 한 판에 재시도 3회 또는 도움 2회면 다음 판은 쉬움이에요. 동산에서 직접 난이도를 고르면 자동이 꺼져요.</p>')
  pop.append(table)
- pop.insertAdjacentHTML('beforeend','<small>이 브라우저에서 업데이트 후 마친 기본 놀이 36개와 마음 놀이 6개의 최근 120판을 보관해요. 위 집계는 최근 10판이며 성장이나 발달을 평가하는 점수는 아니에요.</small><br>')
+ pop.insertAdjacentHTML('beforeend','<small>이 브라우저에서 업데이트 후 마친 기본 놀이 36개, 마음 놀이 6개, 오늘의 모험 5개의 최근 120판을 보관해요. 위 집계는 최근 10판이며 성장이나 발달을 평가하는 점수는 아니에요.</small><br>')
  pop.append(button('닫기',()=>{pop.close();if(location.hash==='#growth')home();else if(!location.hash)render()}))
  if(location.hash==='#growth')pop.oncancel=()=>home();pop.scrollTop=0
 }

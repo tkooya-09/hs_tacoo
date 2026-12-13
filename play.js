@@ -15,6 +15,7 @@ function settings(){
  popup('<h2>부모님 설정</h2><p>오늘의 놀이 시간</p><small>이 브라우저에서 쓰는 시간 약속이에요.<br>잠금 기능은 없어요.</small>')
  pop.insertAdjacentHTML('beforeend','<p class="muted">쉬움과 도전은 새 놀이의 목표 개수, 속도, 보기 수와 그림 퍼즐 조각 수를 바꿔요.</p>');let times=[0,10,20,30,45,60];let r=row(pop,times.map(t=>t?t+'분':'제한 없음'),i=>{set('limit',times[i]);settings()},'');r.children[times.indexOf(get('limit',0))].className='on'
  pop.append(button(sound?'음성 안내 켜짐':'음성 안내 꺼짐',()=>{sound=!sound;set('voice',sound);if(!sound)window.speechSynthesis?.cancel();settings()}),button('닫기',()=>pop.close(),'hot'))
+ webSettings()
 }
 function shop(){
  let w=wallet();popup(`${art(24,80)}<h2>내 별 ${w.stars}개</h2><p>완료한 놀이 배지 ${Object.keys(w.won).length}개</p><small>놀이동산 36종 · 한 판에 별 3개</small>`)
@@ -82,12 +83,13 @@ function town(){
 }
 
 let backAtHouse=false
-function render(){
+function render(){document.querySelector('.webSnap')?.remove();
  backAtHouse=!!root.querySelector("#exitHouse")
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  delete root.dataset.land
  if(/^#book(?:-\d+)?$/.test(location.hash)){list=false;SiaTales.book(root,names,start);return}
+ if(location.hash==='#album'){familyAlbum();return}
  if(location.hash==='#house'){cottage();return}
  if(location.hash==='#town'||location.hash==='#neighbors'){town();return}
  let link=location.hash.replace(/^#(?:town|house)-/,'#')
@@ -124,12 +126,12 @@ function render(){
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=lagoon').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button></div>`)
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`)
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
 let spokenHint=''
-function cheer(big=false){
+function cheer(big=false){if(!big)praise();webPhoto()
  document.querySelector('.siaBurst')?.remove()
  let fx=document.createElement('div')
  fx.className='siaBurst';fx.setAttribute('aria-hidden','true')
@@ -680,5 +682,134 @@ function robot(){
  draw()
 }
 games.push(...Array(6).fill(null),ride,ride,ice,claw,mole,space,pattern,shadowGame,drums,robot)
+const familyMode=typeof memoryFrames!=='undefined'
+const localPics=[]
+function familyFrames(){return familyMode?memoryFrames:localPics}
+function albumPic(j){
+ let url=familyFrames()[j]
+ return url?'<img draggable="false" alt="사진 '+(j+1)+'" src="'+url+'">':art(j,105)
+}
+function praise(){
+ if(!sound||!get('praiseOn',true))return
+ if(familyMode){if(!quiet&&narrator.paused)speakClip('right')}
+ else if(window.speechSynthesis&&!speechSynthesis.speaking){
+ let u=new SpeechSynthesisUtterance(pick(['정말 잘했어요!','멋져요!','참 잘했어요!']))
+ u.lang='ko-KR';u.rate=.94;speechSynthesis.speak(u)
+ }
+}
+function photoOptions(wrap){
+ let size=get('familySize',1)
+ wrap.insertAdjacentHTML('beforeend','<p>응원 사진 크기</p>')
+ let sizes=row(wrap,['작게','보통','크게'],(i,b)=>{
+ set('familySize',i);for(let t of sizes.children)t.classList.toggle('on',b===t)
+ if(familyMode)photoMoment(null,false,photoPrev<0?10:photoPrev);else webPhoto(true)
+ },'')
+ sizes.children[size].className='on'
+ let a=button('',()=>{let on=!get('praiseOn',true);set('praiseOn',on);label();if(on)praise()})
+ function label(){a.textContent=get('praiseOn',true)?'🔊 중간 칭찬 켜짐':'중간 칭찬 꺼짐'}
+ label();wrap.append(a)
+}
+let webIndex=0,webUntil=0
+function webPhoto(preview=false){
+ if(!localPics.length||!get('memoryFX',true)||!preview&&performance.now()<webUntil)return
+ document.querySelector('.webSnap')?.remove()
+ let f=document.createElement('div');f.className='webSnap sz'+get('familySize',1)
+ f.innerHTML=albumPic(webIndex++%localPics.length)
+ let ms=get('memorySeconds',8)*1000
+ if(f.showPopover){f.setAttribute('popover','manual');document.body.append(f);f.showPopover()}else document.body.append(f)
+ webUntil=performance.now()+ms+500
+ setTimeout(()=>f.remove(),ms)
+}
+function webSettings(){
+ const wrap=document.createElement('div');pop.append(wrap)
+ const on=get('memoryFX',true)
+ wrap.append(button(on?'응원 사진 켜짐':'응원 사진 꺼짐',()=>{set('memoryFX',!on);document.querySelector('.webSnap')?.remove();settings()}))
+ if(on){
+ wrap.insertAdjacentHTML('beforeend','<p>응원 사진 표시 시간</p><small>사진은 가족 앨범에서 골라 주세요.</small>')
+ const times=[3,5,8,12],r=row(wrap,times.map(t=>t+'초'),(i,b)=>{set('memorySeconds',times[i]);for(let t of r.children)t.classList.toggle('on',t===b);webPhoto(true)},'')
+ r.children[times.indexOf(get('memorySeconds',8))].className='on'
+ }
+ photoOptions(wrap)
+}
+function familyAlbum(){
+ id=-1;root.className='familyAlbum'
+ root.innerHTML='<header><button id="albumExit">‹ 동산</button><h1>우리 가족 앨범</h1><button id="pairPlay">짝 맞추기</button></header><section id="photos"></section>'
+ const host=$('#photos')
+ let timer,playing=false,pos=0,turn=0,wait
+ const stop=()=>{playing=false;clearInterval(timer);clearTimeout(wait);turn++}
+ clean=()=>{stop();window.removeEventListener('keydown',keyboard);document.removeEventListener('visibilitychange',visibility)}
+ $('#albumExit').onclick=()=>{list=false;location.hash=''}
+ $('#pairPlay').onclick=cards
+ function keyboard(e){if(pop.open||!$('#largePhoto'))return
+ if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')gallery()}
+ function visibility(){if(document.hidden&&playing)toggle()}
+ window.addEventListener('keydown',keyboard);document.addEventListener('visibilitychange',visibility)
+ function gallery(){
+ stop();$('#pairPlay').textContent='짝 맞추기';$('#pairPlay').onclick=cards
+ let n=familyFrames().length
+ host.innerHTML='<div class="albumIntro"><strong>'+(n?'사진 '+n+'장':'가족사진을 골라 보세요')+'</strong><div class="albumTools"></div></div><div class="photoTiles"></div>'
+ const bar=$('.albumTools'),tiles=$('.photoTiles')
+ if(n)bar.append(button('▶ 이어 보기',()=>{view(0);toggle()},'hot'))
+ if(!familyMode){
+ const input=document.createElement('input');input.type='file';input.multiple=true;input.accept='image/jpeg,image/png,image/webp';input.hidden=true
+ input.onchange=async()=>{
+ const token=++turn,files=[...input.files].slice(0,40-localPics.length)
+ for(let file of files){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))continue
+ let img=new Image(),url=URL.createObjectURL(file);img.src=url
+ try{await img.decode();if(token!==turn){URL.revokeObjectURL(url);return}localPics.push(url)}catch{URL.revokeObjectURL(url)}
+ }
+ if(token===turn)gallery()
+ }
+ bar.append(input)
+ if(n<40)bar.append(button('＋ 사진 선택',()=>input.click()))
+ if(n)bar.append(button('앨범 비우기',()=>{localPics.splice(0).forEach(url=>URL.revokeObjectURL(url));gallery()}))
+ tiles.insertAdjacentHTML('beforebegin','<p>이 탭에서만 볼 수 있어요. 새로고침하면 선택한 사진이 사라져요.</p>')
+ }
+ for(let j=0;j<(n||12);j++){
+ let tile=button(albumPic(j),()=>view(j));tile.setAttribute('aria-label',(n?'사진 ':'그림 ')+(j+1));tiles.append(tile)}
+ host.scrollTop=0
+ }
+ function step(d){let n=familyFrames().length||12;pos=(pos+d+n)%n
+ $('#largePhoto').innerHTML=albumPic(pos);$('#photoNumber').textContent=(pos+1)+' / '+n
+ }
+ function toggle(){playing=!playing;clearInterval(timer)
+ if(playing)timer=setInterval(()=>step(1),get('memorySeconds',8)*1000)
+ $('#autoSlide').textContent=playing?'Ⅱ 멈춤':'▶ 재생'}
+ function view(j){
+ stop();pos=j
+ host.innerHTML='<div class="viewPhotos"><div id="largePhoto"></div><div class="albumTools"><button id="toGrid">목록</button><button id="prevPic" aria-label="이전 사진">◀</button><b id="photoNumber"></b><button id="nextPic" aria-label="다음 사진">▶</button><button class="hot" id="autoSlide">▶ 재생</button></div></div>'
+ step(0);$('#toGrid').onclick=gallery;$('#prevPic').onclick=()=>step(-1);$('#nextPic').onclick=()=>step(1);$('#autoSlide').onclick=toggle
+ let x
+ $('#largePhoto').onpointerdown=e=>{x=e.clientX;e.currentTarget.setPointerCapture(e.pointerId)}
+ $('#largePhoto').onpointerup=e=>{if(Math.abs(e.clientX-x)>35)step(e.clientX<x?1:-1)}
+ }
+ function cards(){
+ stop();const token=turn
+ $('#pairPlay').textContent='앨범 보기';$('#pairPlay').onclick=gallery
+ let n=familyFrames().length,goal=n<2?(hard?6:3):Math.min(n,hard?6:3)
+ let group=mix(seq(n<2?12:n)).slice(0,goal),deck=mix([...group,...group])
+ let first=null,total=0,locked=false
+ host.innerHTML='<div class="pairHead"><strong>같은 그림을 찾아요</strong><b id="pairScore">0 / '+goal+'</b><button id="deal">다시 섞기</button></div><div class="pairTable"></div>'
+ $('#deal').onclick=cards
+ const table=$('.pairTable');table.style.setProperty('--rows',Math.ceil(deck.length/3))
+ deck.forEach(j=>{
+ const tile=button('✦',()=>{
+ if(locked||first===tile||tile.disabled)return
+ tile.innerHTML=n<2?art(j,120):albumPic(j);tile.classList.add('open');tone(550)
+ if(!first){first=tile;return}
+ let other=first;first=null
+ if(other.dataset.key===String(j)){
+ other.disabled=tile.disabled=true;total++;$('#pairScore').textContent=total+' / '+goal
+ tone(830);praise();SiaTales.spark()
+ if(total===goal){$('.pairHead strong').textContent='🎉 모두 찾았어요!';$('#deal').textContent='한 번 더';tone(1040)}
+ }else{locked=true;wait=setTimeout(()=>{if(token!==turn)return;for(let t of [tile,other]){t.innerHTML='✦';t.classList.remove('open')}locked=false},950)}
+ })
+ tile.dataset.key=j;tile.setAttribute('aria-label','카드 '+(table.childElementCount+1));table.append(tile)
+ })
+ }
+ gallery()
+}
+
 window.onhashchange=render;render()
 

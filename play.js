@@ -100,7 +100,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  if(location.hash==='#album'){familyAlbum();return}
  if(location.hash==='#house'){cottage();return}
  if(location.hash==='#town'||location.hash==='#neighbors'){town();return}
- let link=location.hash.replace(/^#(?:town|house)-/,'#')
+ let link=location.hash.replace(/^#(?:town|house)-/,'#').replace(/^#yeon-([24])$/,'#$1')
  id=/^#(\d|1\d|2[6-9]|3[0-5])$/.test(link)?Number(link.slice(1)):-1
  root.className=id>=0?'inside':list?'gallery':'island'
  root.innerHTML=`<header>${id<0?'<a href="../#game" aria-label="AI작업실 게임">🏠</a>':(location.hash.startsWith('#house-')?'<button onclick="home()">‹ 시아네 집</button>':location.hash.startsWith('#town-')?'<button onclick="home()">‹ 마을</button>':'<button onclick="home()">‹ 동산</button>')}<h1>${id<0?'<b>시아</b>의 놀이동산':names[id]}</h1><button id="stars" class="gold" onclick="shop()">⭐ ${wallet().stars}</button><button onclick="${id<0?'settings()':'say(null,true)'}" aria-label="${id<0?'부모님 설정':'다시 듣기'}">${id<0?'⚙':'🔊'}</button></header>`
@@ -247,21 +247,21 @@ function decorate(){
  const original=cake?[[205,198,84],[443,277,83],[330,84,110]]:room?[[260,311,212],[516,335,119],[329,93,130]]:[[330,60,104],[330,276,182],[436,250,99]]
  let values=get(key,['','','']),pos=get(positionsKey,original.map(v=>v.slice())),drag=null,lastTap=0
  let pieces=cake?get('cakePieces',values.map((v,i)=>v&&[i,v,...pos[i]]).filter(Boolean)):[],historyStack=[]
- function remember(){historyStack.push(pieces.slice());if(historyStack.length>40)historyStack.shift()}
+ function remember(){historyStack.push(dress?[values.slice(),pos.slice()]:pieces.slice());if(historyStack.length>40)historyStack.shift()}
  function place(i,v,x,y,idx=-1){
  if(idx<0&&pieces.length>=36)return nope('장식이 가득 찼어요. 장식을 눌러 빼 보세요')
  remember()
  if(idx>=0)pieces.splice(idx,1)
  const size=[67,65,82][i]
  if(x==null){
- let locations=[[200,196],[330,195],[460,196],[155,329],[250,329],[340,329],[430,329],[515,329],[330,263],[189,265],[465,265],[330,80],[228,80],[432,80]]
+ let locations=[[200,196],[330,195],[460,196],[155,329],[250,329],[340,329],[430,329],[515,329],[330,263],[189,265],[465,265],[330,106],[228,106],[432,106]]
  let spots=locations.slice([0,8,11][i]).concat(locations)
  ;[x,y]=spots.find(([a,b])=>pieces.every(q=>Math.hypot(q[2]-a,q[3]-b)>59))||[130+Math.random()*400,165+Math.random()*180]
  }
  const bound=(n,m)=>Math.min(m-size/2,Math.max(size/2,n))
  pieces.push([i,v,bound(x,660),bound(y,450),size]);update();tone(605+i*120)
  }
- const g=panel(dress?'옷을 공주에게 끌어 놓거나 눌러 보세요':room?'가구를 방 안으로 끌어 놓으세요':'장식을 끌어 놓고, 누르면 뺄 수 있어요','<div class="stage"><canvas></canvas></div><div class="tray"></div>')
+ const g=panel(dress?'머리, 옷, 소품을 하나씩 누르거나 끌어 봐요':room?'가구를 방 안으로 끌어 놓으세요':'장식을 누르거나 끌어 봐요. 케이크 위에서 누르면 빠져요','<div class="stage"><canvas></canvas></div><div class="tray"></div>')
  root.classList.add('studio')
  const stage=g.firstChild,tray=g.lastChild,cv=stage.firstChild,c=cv.getContext('2d'),tools=$('#play>.row'),header=$('header')
  let scale=1,dx=0,dy=0
@@ -388,13 +388,15 @@ function decorate(){
  function update(){
  if(cake){
  values=['','',''];for(let [i,v,x,y,size] of pieces){values[i]=v;pos[i]=[x,y,size]}
- set('cakePieces',pieces);undo.disabled=!historyStack.length
+ set('cakePieces',pieces)
  }
+ undo.disabled=!historyStack.length
  tray.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',cake?pieces.some(q=>q[1]===b.textContent):values[b.dataset.slot]===b.textContent))
  save();draw()
  }
  function apply(i,v,x,y,free=false){
  if(cake)return place(i,v,x,y)
+ if(dress)remember()
  let [ax,ay,size]=original[i]
  if(x==null||y==null){x=ax;y=ay}
  const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
@@ -422,7 +424,7 @@ function decorate(){
  function move(e){
  if(!drag||drag.pid!==e.pointerId)return
  let d=drag
- if(!d.ghost&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<6)return
+ if(!d.ghost&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<(e.pointerType==='touch'?14:6))return
  if(!d.ghost){let ghost=document.createElement('div');ghost.className='fitGhost';ghost.textContent=d.v;document.body.append(ghost);d.ghost=ghost}
  d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'
  stage.classList.toggle('over',inside(e))
@@ -434,6 +436,7 @@ function decorate(){
  function finish(e){
  if(!drag||drag.pid!==e.pointerId)return
  let d=drag;cancel()
+ if(d.ghost&&!d.free&&!inside(e)&&d.target.getBoundingClientRect().left<=e.clientX&&d.target.getBoundingClientRect().right>=e.clientX&&d.target.getBoundingClientRect().top<=e.clientY&&d.target.getBoundingClientRect().bottom>=e.clientY){lastTap=performance.now()+380;apply(d.i,d.v);return}
  if(cake&&d.idx>=0){
  if(!d.ghost){remember();pieces.splice(d.idx,1);update();tone(370)}
  else if(inside(e)){let [x,y]=point(e);place(d.i,d.v,x+d.ox,y+d.oy,d.idx)}
@@ -463,9 +466,9 @@ function decorate(){
  for(let b of line.children){b.dataset.slot=i;b.setAttribute('aria-label',labels[i]+' '+b.textContent);b.onpointerdown=e=>{lastTap=0;begin(e,i,b.textContent,false)};bind(b)}
  let lab=document.createElement('label');lab.textContent=labels[i];line.prepend(lab)
  })
- const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake){remember();pieces=[]}values=['','',''];pos=original.map(v=>v.slice());update()}}
- const undo=button('되돌리기',()=>{if(historyStack.length){pieces=historyStack.pop();update()}})
- if(cake)tools.replaceChild(undo,tools.children[1])
+ const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake||dress)remember();if(cake)pieces=[];values=['','',''];pos=original.map(v=>v.slice());update()}}
+ const undo=button('되돌리기',()=>{if(historyStack.length){if(dress){[values,pos]=historyStack.pop()}else pieces=historyStack.pop();update()}})
+ if(cake||dress)tools.replaceChild(undo,tools.children[1])
  const a=document.createElement('a');a.download=names[id]+'.png';a.textContent='그림 저장';a.onclick=()=>a.href=cv.toDataURL('image/png')
  tools.className='tools';tools.append(a,button('완성!',()=>(cake?pieces.length>0:values.every(Boolean))?win():nope(cake?'장식을 하나 올려 보세요':'줄마다 하나씩 골라요'),'hot'))
  let fs=button('전체 화면',async()=>{
@@ -1248,6 +1251,11 @@ function enterRoom(){
  const legacy=originalRoute===hash
  originalRoute=''
  if(n<0)return false
+ if(n===2||n===4){
+ hard=Bloom.level(n)
+ if(typeof recent==='function')recent(n)
+ return false
+ }
  if(legacy){
  if(n===43){location.hash='album';return true}
  if(n>=20&&n<=25){legacyStudy(n);return true}

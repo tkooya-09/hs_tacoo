@@ -58,7 +58,7 @@ function town(){
  ['빵집','달콤한 케이크와 피자를 만들어요.',[2,10]],
  ['동물병원','아픈 동물을 돌봐요.',[6,3]]]
  root.className='town'
- root.innerHTML=`<header><button id="leave">‹ 동산</button><h1><b>시아</b>네 마을</h1><button class="gold" id="stars" onclick="shop()">⭐ ${wallet().stars}</button><button aria-label="부모님 설정" onclick="settings()">⚙</button></header><div id="street"><button onclick="location.hash='town'" class="${neighbors?'':'on'}">시아네 마을</button><button onclick="location.hash='neighbors'" class="${neighbors?'on':''}">이웃 거리</button></div><div id="townTip">건물을 누르면 가까이서 볼 수 있어요</div><div id="village"></div><section id="townCtl"></section>`
+ root.innerHTML=`<header><button id="leave">‹ 동산</button><h1><b>시아</b>네 마을</h1><button class="gold" id="stars" onclick="shop()">⭐ ${wallet().stars}</button><button aria-label="부모님 설정" onclick="settings()">⚙</button></header><div id="street"><button class="hot" onclick="location.hash='life'">생활 마을</button><button onclick="location.hash='town'" class="${neighbors?'':'on'}">시아네 마을</button><button onclick="location.hash='neighbors'" class="${neighbors?'on':''}">이웃 거리</button></div><div id="townTip">건물을 누르면 가까이서 볼 수 있어요</div><div id="village"></div><section id="townCtl"></section>`
  let scene,n=serial,host=$('#village'),ctl=$('#townCtl'),tip=$('#townTip')
  $('#leave').onclick=()=>{list=false;location.hash=''}
  function main(){
@@ -89,7 +89,8 @@ function render(){document.querySelector('.webSnap')?.remove();
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
  delete root.dataset.land;hard=get('challenge',false)
- SiaDay.stop();if(location.hash==='#day'){SiaDay.menu();return}
+ SiaDay.stop();if(/^#life(?:-[0-7])?$/.test(location.hash)){list=false;siaLife(location.hash==='#life'?-1:Number(location.hash.at(-1)));return}
+ if(location.hash==='#day'){SiaDay.menu();return}
  if(location.hash==='#heart'){Bloom.menu();return}
  if(location.hash==='#growth'){Bloom.report();pop.oncancel=()=>home();return}
  if(enterRoom())return
@@ -133,7 +134,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button style="background:#fff0bf;color:#853453" onclick="location.hash='heart'"><span>💕</span>마음 놀이</button><button onclick="location.hash='day'" style="background:#ffda72;color:#65401b"><span>🌤️</span>오늘 모험</button><button class="albumOpen"   onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);if(!matchMedia('(max-height:520px) and (orientation:landscape)').matches)$('#map').style.gridTemplateColumns='repeat(8,minmax(0,1fr))';parkExtras()
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='life'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button style="background:#fff0bf;color:#853453" onclick="location.hash='heart'"><span>💕</span>마음 놀이</button><button onclick="location.hash='day'" style="background:#ffda72;color:#65401b"><span>🌤️</span>오늘 모험</button><button class="albumOpen"   onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);if(!matchMedia('(max-height:520px) and (orientation:landscape)').matches)$('#map').style.gridTemplateColumns='repeat(8,minmax(0,1fr))';parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}

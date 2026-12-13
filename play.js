@@ -12,7 +12,7 @@ function row(parent,items,fn,c='opts'){let r=document.createElement('div');r.cla
 function grid(parent,cols,items,fn){let r=row(parent,items,fn,'');r.className='grid';r.style.setProperty('--cols',cols);return r}
 function popup(html){pop.oncancel=null;pop.innerHTML=html;if(!pop.open)pop.showModal()}
 function settings(){
- popup('<h2>부모님 설정</h2><p>오늘의 놀이 시간</p><small>이 브라우저에서 쓰는 시간 약속이에요.<br>잠금 기능은 없어요.</small>')
+ popup('<h2>부모님 설정</h2><button class="hot" onclick="Bloom.report()">🌱 성장 보고서 · 자동 난이도</button><p>오늘의 놀이 시간</p><small>이 브라우저에서 쓰는 시간 약속이에요.<br>잠금 기능은 없어요.</small>')
  pop.insertAdjacentHTML('beforeend','<p class="muted">쉬움과 도전은 새 놀이의 목표 개수, 속도, 보기 수와 그림 퍼즐 조각 수를 바꿔요.</p>');let times=[0,10,20,30,45,60];let r=row(pop,times.map(t=>t?t+'분':'제한 없음'),i=>{set('limit',times[i]);settings()},'');r.children[times.indexOf(get('limit',0))].className='on'
  pop.append(button(sound?'음성 안내 켜짐':'음성 안내 꺼짐',()=>{sound=!sound;set('voice',sound);if(!sound)window.speechSynthesis?.cancel();settings()}),button('닫기',()=>pop.close(),'hot'))
  webSettings()
@@ -88,7 +88,9 @@ function render(){document.querySelector('.webSnap')?.remove();
  backAtHouse=!!root.querySelector("#exitHouse")
  document.querySelector(".siaBurst")?.remove();clean?.();clean=null;serial++;busy=false;window.speechSynthesis?.cancel();window.scrollTo(0,0)
  if(pop.open)pop.close()
- delete root.dataset.land
+ delete root.dataset.land;hard=get('challenge',false)
+ if(location.hash==='#heart'){Bloom.menu();return}
+ if(location.hash==='#growth'){Bloom.report();pop.oncancel=()=>home();return}
  if(enterRoom())return
  if(/^#book(?:-\d+)?$/.test(location.hash)){list=false;SiaTales.book(root,names,start);return}
  if(['#zoo','#sea','#pool'].includes(location.hash))return explore(location.hash.slice(1))
@@ -118,7 +120,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  return}
  let nav=document.createElement('nav');root.append(nav)
  const tags=['🦕','🎨','🧩','🎈','🌟','🎡','🚀'];zoneNames.forEach((n,i)=>nav.append(button('<span aria-hidden="true">'+tags[i]+'</span>'+n,()=>{zone=i;set('zone36',i);list=false;render()},!list&&zone===i?'on':'')))
- nav.append(button('<span>⚡</span>'+(hard?'도전':'쉬움'),()=>{hard=!hard;set('challenge',hard);tone();render()},hard?'hot':''))
+ nav.append(button('<span>⚡</span>'+(Bloom.auto()?'자동':hard?'도전':'쉬움'),()=>{hard=Bloom.auto()?false:!hard;set('autoBloom',false);set('challenge',hard);tone();render()},hard?'hot':''))
  if(list){
  let w=wallet(),count=names.filter((_,i)=>w.won[i]).length
  root.insertAdjacentHTML('beforeend',`<section id="all"><div class="summary">🏅 완료 ${count} / 36 <progress value="${count}" max="36"></progress><button onclick="list=false;render()">3D 동산</button></div></section>`)
@@ -130,7 +132,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
- root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);parkExtras()
+ root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>이야기 여행</button><button style="background:#fff0bf;color:#853453" onclick="location.hash='heart'"><span>💕</span>마음 놀이</button><button class="albumOpen"  onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);if(!matchMedia('(max-height:520px) and (orientation:landscape)').matches)$('#map').style.gridTemplateColumns='repeat(7,minmax(0,1fr))';parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
 function nope(s='다시 해 볼까요?'){tone(195);$('#say').textContent=s;say(s);later(()=>{if($('#say').textContent===s)$('#say').textContent=spokenHint},1400)}
@@ -160,7 +162,7 @@ function cheer(big=false){if(!big)praise();webPhoto()
 
 function offerChallenge(again=render,host=pop){
  if(hard)return
- host.append(button('다음 난이도 ▶ 도전',()=>{hard=true;set('challenge',true);if(pop.open)pop.close();again()},'advance'))
+ host.append(button('다음 난이도 ▶ 도전',()=>{hard=true;if(Bloom.auto()&&Bloom.flexible.includes(id)){const d=Bloom.read();d.levels[id]=true;set('bloom1',d)}else set('challenge',true);if(pop.open)pop.close();again()},'advance'))
 }
 function continueTale(i){
  const {order,stories,chapters,chapter}=SiaTales,step=order.indexOf(i),next=order[step+1],part=chapter(i)
@@ -191,7 +193,7 @@ function continueTale(i){
  let go=button(dest===undefined?'📖 처음부터 읽기':(next===undefined?'남은 이야기':(step+1)%6?'다음 이야기':(part+2)+'장 시작')+' ▶ '+names[dest],()=>{
  window.speechSynthesis?.cancel();pop.close();if(dest===undefined)location.hash='book-0';else start(dest)
  },'hot')
- go.id='storyNext';shelf.after(go)
+ go.id='storyNext';shelf.after(go);Bloom.decorate(i,go)
 }
 function win(extra=''){if(busy)return;busy=true;cheer(true);reward(id);tone(720);later(()=>tone(960),180);say('참 잘했어요! 별 세 개를 모았어요.')
  later(()=>{popup(`<h2>참 잘했어요!</h2>${prize()}${SiaTales.reward(id)}<p>${extra}</p><p>🏅 ${names[id]} · ⭐ +3</p>`);if([0,1,5,7,12,14,15,16,17,18,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35].includes(id))offerChallenge();row(pop,[location.hash.startsWith('#house-')?'시아네 집으로':'동산으로','한 번 더'],i=>{pop.close();i?render():home()},'').lastChild.className='hot';pop.append(button('📖 동화책 보기',()=>{pop.close();location.hash='book-'+SiaTales.chapters.flatMap(a=>a[2]).indexOf(id)}));continueTale(id);pop.oncancel=()=>{busy=false;home()}},520)}
@@ -1240,7 +1242,7 @@ function enterRoom(){
  let hash=location.hash,key=hash.replace(/^#(?:(?:town|house|yeon)-)?/,'')
  let k=['color','numbers','hangul','hidden','diff','quiz'].indexOf(key)
  let j=['zoo-play','sea-play','pie','burger','juice','airport','drive','photo3'].indexOf(key)
- let n=k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
+ let n=/^heart-[0-5]$/.test(key)?44+Number(key.at(-1)):k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
  const legacy=originalRoute===hash
  originalRoute=''
  if(n<0)return false
@@ -1249,7 +1251,7 @@ function enterRoom(){
  if(n>=20&&n<=25){legacyStudy(n);return true}
  return false
  }
- id=n<36?n:-1
+ id=n<36?n:-1;hard=Bloom.level(n)
  if(typeof recent==='function'&&id>=0)recent(n)
  toyRoom(n,()=>{originalRoute=hash;render()}).catch(e=>{console.error(e);if(location.hash===hash&&$('#say'))$('#say').textContent='원래 놀이로 이어갈 수 있어요'})
  return true

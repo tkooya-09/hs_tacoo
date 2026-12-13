@@ -33,11 +33,11 @@ window.SiaTales=(()=>{
  <div class="chapters">${chapters.map(([n],j)=>`<button aria-pressed="${part===j}">${j+1}장 · ${n}</button>`).join('')}</div>
  <article class="spread"><section class="artPage"><div class="legend">${title}</div>${emblem}<p>${open?stories[i][0]:opening}</p></section>
  <section class="textPage"><small>${page+1} / 36 쪽 · 💡 ${parkStore.get('taleIdeas',{})[i]?'생각 도장 획득':'생각 도전'}</small><h2>${names[i]}</h2>
- <p>${open?lines[i]:stories[i][0]}</p>
+ <p>${open?((page%6===5&&window.Bloom&&Bloom.passage(part))||lines[i]):stories[i][0]}</p>
  <div class="leaves">${ids.map((j,k)=>`<button aria-label="${names[j]}" aria-pressed="${k===page%6}">${won[j]?'⭐':k+1}</button>`).join('')}</div>
  <div class="bookActions"><button id="readTale">🔊 듣기</button><button class="hot" id="playTale">${open?'다시 놀기':'놀이 시작'}</button></div>
  </section></article>
- <div class="turnPage"><button id="earlier" ${page===0?'disabled':''}>‹ 앞쪽</button><button id="laterPage" ${page===35?'disabled':''}>다음 쪽 ›</button></div>`
+ <div class="turnPage"><button id="earlier" ${page===0?'disabled':''}>‹ 앞쪽</button><button onclick="Bloom.paths()">🗺️ 나의 결말</button><button id="laterPage" ${page===35?'disabled':''}>다음 쪽 ›</button></div>`
  scene(root.querySelector('.artPage'),i)
  const el=s=>root.querySelector(s)
  function change(k){window.speechSynthesis?.cancel();page=k;show()}

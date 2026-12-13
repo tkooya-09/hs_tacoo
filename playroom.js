@@ -1,6 +1,6 @@
 async function toyRoom(game,classic){
 const ticket=serial,extra=game>=36
-const title=names[game]||['동물 먹이 주기','바다 친구 찾기','피자 굽기','햄버거','과일주스','공항 여행','섬 드라이브','사진 짝 맞추기'][game-36]
+let attempts=0,helps=0,totalAnswers=0,firstAnswers=0;const social=game>=44;const title=social?Bloom.scenes[game-44][1]:names[game]||['동물 먹이 주기','바다 친구 찾기','피자 굽기','햄버거','과일주스','공항 여행','섬 드라이브','사진 짝 맞추기'][game-36]
 const forest=[3,6,12,13,17,19,21,22,23,24,25,36].includes(game),blue=[7,9,18,30,37,41,42].includes(game),space=[15,31,34,35].includes(game)
 root.className='toyroom '+(forest?'grass':blue?'blue':space?'cosmos':'peach')
 root.innerHTML='<header><button id="trBack">‹ 동산</button><h1>'+title+'</h1><button id="trStar" class="gold">⭐ '+wallet().stars+'</button></header><div class="trMsg"><strong id="say" aria-live="polite">놀이를 준비해요</strong><b id="count3"></b></div><div id="stage3"></div><div id="picks3"></div><footer><button id="turn3" aria-label="시점 돌리기">↻ 시점</button><button onclick="render()">다시 하기</button><button id="old3">원래 놀이</button><button id="all3">전체 놀이</button></footer>'
@@ -378,18 +378,18 @@ function tile(x,y,w,h,c,fn,name){let g=node(board,x,y,.08);box(g,c,0,0,.12,w,h,.
 function choice(text,fn,c=''){let b=button(text,fn,c);bar.append(b);return b}
 function tell(s,n='',total=''){msg.textContent=s;score.textContent=total?n+' / '+total:n;spokenHint=s;if(!spokenOnce&&!extra){spokenOnce=true;s=task[0]+' '+s}if(!familyMode)say(s);else if(!quiet&&sound&&window.speechSynthesis){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='ko-KR';u.rate=.92;speechSynthesis.speak(u)}}
 let misses=0,clue=()=>'',spokenOnce=false
-const task=SiaTales.stories[game]||['함께 놀자!',[
+const task=social?['친구의 마음을 생각해 봐.',Bloom.scenes[game-44][7]]:SiaTales.stories[game]||['함께 놀자!',[
 '동물 위의 안내를 보고 먹이를 골라 줘.','색을 확인한 다음 물고기를 눌러 봐.','재료를 끌어 놓고 완성을 눌러.','왼쪽 맨 아래부터 차례로 따라 쌓아.','가운데와 같은 색을 찾아 봐.','별이 오는 줄로 비행기를 옮겨.','별이 오는 길로 움직여.','사진 두 장을 열고 위치를 기억해.'
 ][game-36]]
 const head=root.querySelector('header h1'),guide=button('💡 도움',()=>{
  if(busy||dead||pop.open)return
- const tip=misses&&clue()||task[1]
+ helps++;const tip=misses&&clue()||task[1]
  popup('<h2>'+title+'</h2><p>'+task[0]+'</p><div style="border-radius:18px;padding:12px;background:#fff3cc;color:#573951">'+msg.textContent+'<p>'+tip+'</p></div>')
  if(window.speechSynthesis)pop.append(button('🔊 듣기',()=>say(task[0]+' '+msg.textContent+'. '+tip,true)))
  pop.append(button('계속 놀기',()=>{window.speechSynthesis?.cancel();pop.close()},'hot'))
 })
 guide.style.cssText='font-size:clamp(13px,2vmin,19px);padding:7px 10px;min-height:35px;background:#ffe8a0;color:#613451'
-head.parentNode.style.gridTemplateColumns='auto 1fr auto auto';head.after(guide);head.style.cssText='font-size:clamp(14px,3vmin,25px);text-align:center;white-space:normal;word-break:keep-all'
+head.parentNode.style.gridTemplateColumns='auto 1fr auto auto';head.after(guide);if(Bloom.flexible.includes(game)&&Bloom.auto())head.innerHTML+='<small style="display:block;font-size:12px;color:#2b3457;text-shadow:none">자동 · '+(hard?'도전':'쉬움')+'</small>';head.style.cssText='font-size:clamp(14px,3vmin,25px);text-align:center;white-space:normal;word-break:keep-all'
 const caption=document.createElement('div')
 caption.style.cssText='position:absolute;top:1%;left:2%;max-width:72%;background:#fff8ddf7;color:#473556;box-shadow:0 3px 0 #774b3826;border-radius:15px;line-height:1.32;padding:7px 10px;font-weight:800;word-break:keep-all;font-size:clamp(13px,2.1vmin,21px);z-index:4;pointer-events:none'
 caption.setAttribute('aria-live','polite');host.append(caption)
@@ -397,7 +397,7 @@ let flashNo=0
 function tipShow(s,ms=4800){let k=++flashNo;caption.hidden=false;caption.textContent=s;later(()=>{if(k===flashNo)caption.hidden=true},ms)}
 function resetHelp(){misses=0;caption.hidden=true;flashNo++}
 if(!extra)tipShow('⭐ '+task[0],6000)
-function wrong(){tone(212);misses++
+function wrong(){attempts++;tone(212);misses++
  let s=(misses>1&&clue())||(game===21&&msg.textContent.includes('하나')?'지금 보이는 알부터 세고, 하나 더 생기면 다음 수, 깨어나면 앞 수야.':task[1])
  tipShow('💡 '+s)
  if(sound&&(!familyMode||!quiet)&&![31,41,42].includes(game))say(s)
@@ -406,6 +406,15 @@ function ok(){resetHelp();tone(710);if(!extra)cheer();else SiaTales.spark()}
 function after(fn,delay=420){let p=phase;later(()=>{if(!dead&&p===phase)fn()},delay)}
 function clear(){if(spokenOnce)resetHelp();phase++;locked=false;board.clear();bar.replaceChildren();moves=[];hot=[];drag=null}
 function finish(){if(locked||busy||dead)return;resetHelp();locked=true;score.textContent='완료!'
+ Bloom.log(game,hard,attempts,helps,totalAnswers,firstAnswers)
+ if(social){
+ bonusGift();cheer(true);let d=Bloom.read(),n=Object.keys(d.social).length
+ popup('<h2>💗 '+title+'</h2><p>'+Bloom.scenes[game-44][11]+'</p><p>마음 도장 '+n+' / 6 · ⭐ +3</p>')
+ let dest=seq(6).find(j=>!d.social[j])
+ if(dest!==undefined)pop.append(button('다음 마음 놀이 ▶',()=>{pop.close();location.hash='heart-'+dest},'hot'))
+ else pop.insertAdjacentHTML('beforeend','<h3>🌷 여섯 마음 도장을 다 모았어!</h3>')
+ pop.append(button('마음 놀이터',()=>{pop.close();location.hash='heart'}),button('동산으로',()=>{pop.close();home()}));pop.oncancel=()=>home();return
+ }
  if(!extra){win();return}
  bonusGift();cheer(true);popup('<h2>'+title+' 성공!</h2>'+prize()+'<p>⭐ +3</p>');row(pop,['동산으로','한 번 더'],i=>{pop.close();i?render():home()},'');pop.oncancel=()=>home()
 }
@@ -598,7 +607,7 @@ function chase(){
  },7.45,3.86)
  moves.push((t,dt)=>{if(!paused){clock+=dt;if(mole&&clock>(hard?1.5:3)){order[count]=pick(seq(6).filter(i=>i!==order[count]));clock=0}}})
  choice('멈춤',b=>{paused=!paused;b.textContent=paused?'움직이기':'멈춤'})
- choice('힌트',()=>{let a=fire?objs.find(v=>v.visible&&(count<4?objs.indexOf(v)<4:true)):objs[order[count]];if(a){a.scale.y=1.65;after(()=>a.scale.y=1.19,850)}})
+ choice('힌트',()=>{helps++;let a=fire?objs.find(v=>v.visible&&(count<4?objs.indexOf(v)<4:true)):objs[order[count]];if(a){a.scale.y=1.65;after(()=>a.scale.y=1.19,850)}})
  prompt()
 }
 function pathGame(){
@@ -654,7 +663,7 @@ function music(){
  tune.forEach((v,i)=>after(()=>light(v),420+i*670));after(()=>{locked=false;tell('같은 순서로 눌러요',tune.length,goal)},tune.length*670+340)}
  function guideNotes(){tell(notes[tune[idx]]+' 건반을 눌러요',idx,tune.length);pads.forEach((g,i)=>g.children[g.children.length-1].visible=i===tune[idx])}
  function press(i){light(i)
- if(tune[idx]!==i){if(!piano)play();else wrong();return}
+ if(tune[idx]!==i){if(!piano){attempts++;play()}else wrong();return}
  resetHelp();if(++idx===tune.length){if(piano||tune.length===goal)return finish();tune.push(pick(seq(4)));play()}
  else if(piano)guideNotes()
  }
@@ -707,7 +716,7 @@ function words(){
  tell(question,count,rounds)
  answers.forEach((a,i)=>{let w=answers.length===4?2.54:3.37
  let b=tile(spread(i,answers.length,answers.length===4?8.28:7.22),-2.56,w,2.38,W,()=>{if(a!==goal)return wrong()
- resetHelp();count++
+ totalAnswers++;if(!misses)firstAnswers++;resetHelp();count++
  const reason=explain||(game===21?'알이 모두 '+goal+'개야!':game===22?word.split('').join(' · ')+'!':game===32?(hard?'세 칸':'두 칸')+'씩 똑같이 반복돼!':game===33?'테두리가 똑같아!':'맞았어! '+goal)
  tipShow(reason,1250);tone(820);locked=true
  if(sound&&(!familyMode||!quiet))say(reason)
@@ -816,7 +825,50 @@ function runner(){
  moves.push((t,dt)=>{if(locked)return;z-=dt*(hard?3.9:2.4);target.position.y=z;target.rotation.z=t*1.45
  if(z<-2.06){if(need===lane){ok();if(++count===goal)return finish()}else wrong();renew()}})
 }
+function heart3(){
+ let j=game-44,data=Bloom.scenes[j],turn=0
+ function draw(){
+ clear()
+ const [kind,name,friend,item]=data,offset=4+turn*4,question=data[offset],good=data[offset+1],bad=data[offset+2],why=data[offset+3]
+ const who=model(board,friend,-2.35,1.1,1.18,1.63)
+ const pal=model(board,5===friend?2:5,2.35,1.1,1.18,1.42)
+ let prop=model(board,item,0,.58,1.55,.87,C[j])
+ if(j===0){
+ prop.visible=false
+ prop=node(board,1.8,1.9,1.85)
+ box(prop,B,0,.14,0,.115,2.48,.1)
+ for(let k=-2;k<=2;k++)ball(prop,k%2?C[4]:C[2],k*.63,1.13-k*k*.12,0,.56,.54,.36)
+ for(let k=0;k<18;k++){let drop=ball(board,0x42bcff,Math.sin(k*27)*5,0,.38,.047,.16,.06);moves.push(t=>drop.position.y=4-(t*2.2+k*3.17)%5)}
+ }
+ if(j===3)model(board,8,0,2.3,.9,.83,C[6])
+ if(j===4)for(let k=0;k<3;k++)box(board,C[k],-1+k,-.57,.42,.83,.72,.53)
+ let glad=false
+ moves.push(t=>{who.position.y=1.1+Math.sin(t*(glad?7:2))*(glad?.3:.105);pal.rotation.z=.12*Math.sin(t*2);if(glad){who.position.x+=(-1.52-who.position.x)*.1;pal.position.x+=(1.52-pal.position.x)*.1;if(!j)prop.position.x*=.92}})
+ const opts=mix([good,bad])
+ function answer(a){
+ if(locked)return
+ if(a!==good){wrong();tipShow('💡 '+data[7]);Bloom.listen(data[7]);return}
+ resetHelp();locked=true;glad=true;tone(790);SiaTales.spark()
+ msg.textContent=why;score.textContent=(turn+1)+' / 2';Bloom.listen(why)
+ bar.replaceChildren()
+ choice(turn?'마음 도장 받기':'다음 장면 ▶',()=>{locked=false;if(++turn===2)finish();else draw()},'hot')
+ }
+ opts.forEach((a,k)=>{
+ const tile3=tile(k?2.65:-2.65,-2.26,5.02,1.94,k?0xffdfa6:0xa5e6ff,()=>answer(a),a)
+ ink(tile3,a,0,0,.31,4.77,.78)
+ const btn=choice(a,()=>answer(a));btn.style.cssText='font-size:clamp(14px,2.4vmin,21px);max-width:46%;word-break:keep-all;padding:10px;line-height:1.2'
+ })
+ const voice=()=>Bloom.listen(question+' 첫 번째. '+opts[0]+'. 두 번째. '+opts[1],true)
+ $('#old3').textContent='🔊 듣기';$('#old3').onclick=voice
+ $('#trBack').textContent='‹ 마음';$('#trBack').onclick=()=>location.hash='heart'
+ msg.textContent=question;score.textContent=turn+' / 2'
+ Bloom.listen(question+' 첫 번째. '+opts[0]+'. 두 번째. '+opts[1])
+ }
+ draw()
+}
+
 switch(game){
+ case 44:case 45:case 46:case 47:case 48:case 49:heart3();break
  case 26:case 27:rideGarden();break
  case 0:puzzle3();break
  case 1:case 43:pairs3();break

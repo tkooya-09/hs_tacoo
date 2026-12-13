@@ -131,6 +131,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  group.innerHTML=`<h2>${tags[k]} ${zoneNames[k]}<small>${ids.filter(i=>w.won[i]).length} / ${ids.length}</small></h2><div class="shelf"></div>`
  for(let i of ids){let pic=i<20?art(i):'<div class="big">'+['🎨','🔢','가','🔍','🖼️','💡',...extraIcons][i-20]+'</div>'
  group.lastChild.append(button(pic+names[i]+(w.won[i]?'<b aria-label="완료">🏅</b>':''),()=>start(i),w.won[i]?'won':''))}
+ if(ids.includes(10))group.lastChild.append(button('<div class="big">🍔</div>햄버거 만들기',()=>location.hash='burger'))
  $('#all').append(group)})
  }
  else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
@@ -246,8 +247,8 @@ function decorate(){
  const key='design'+id,positionsKey=key+'Positions'
  const original=cake?[[205,198,84],[443,277,83],[330,84,110]]:room?[[260,311,212],[516,335,119],[329,93,130]]:[[330,60,104],[330,276,182],[436,250,99]]
  let values=get(key,['','','']),pos=get(positionsKey,original.map(v=>v.slice())),drag=null,lastTap=0
- let pieces=cake?get('cakePieces',values.map((v,i)=>v&&[i,v,...pos[i]]).filter(Boolean)):[],historyStack=[]
- function remember(){historyStack.push(dress?[values.slice(),pos.slice()]:pieces.slice());if(historyStack.length>40)historyStack.shift()}
+ let style=get('cakeStyle',[0,0]);let pieces=cake?get('cakePieces',values.map((v,i)=>v&&[i,v,...pos[i]]).filter(Boolean)):[],historyStack=[]
+ function remember(){historyStack.push(dress?[values.slice(),pos.slice()]:[pieces.slice(),style.slice()]);if(historyStack.length>40)historyStack.shift()}
  function place(i,v,x,y,idx=-1){
  if(idx<0&&pieces.length>=36)return nope('장식이 가득 찼어요. 장식을 눌러 빼 보세요')
  remember()
@@ -255,6 +256,7 @@ function decorate(){
  const size=[67,65,82][i]
  if(x==null){
  let locations=[[200,196],[330,195],[460,196],[155,329],[250,329],[340,329],[430,329],[515,329],[330,263],[189,265],[465,265],[330,106],[228,106],[432,106]]
+ if(style[0])locations=[[252,197],[330,215],[410,197],[196,190],[464,190],[272,270],[390,270],[330,313],[330,270],[222,244],[438,244],[257,133],[404,133],[330,163]]
  let spots=locations.slice([0,8,11][i]).concat(locations)
  ;[x,y]=spots.find(([a,b])=>pieces.every(q=>Math.hypot(q[2]-a,q[3]-b)>59))||[130+Math.random()*400,165+Math.random()*180]
  }
@@ -309,14 +311,9 @@ function decorate(){
  oval(330,383,275,43,'#f3b5ad')
  }
  if(cake){oval(330,376,270,42,'#b0e8f4');oval(330,369,266,35,'#fff')
- for(let j=0;j<3;j++){let x=91+j*40,y=295-j*78,w=478-j*80
- box(x,y,w,85,21,['#f291ac','#ffe0a3','#f8a0bc'][j])
- box(x,y+42,w,10,4,'#ffefd6')
- box(x-4,y-6,w+8,28,14,'#fffdf5')
- for(let k=0;k<12;k++){oval(x+(k+.5)*w/12,y+16,w/24,15+(k%3)*4,'#fffdf5');oval(x+(k+.5)*w/12,y+2,5,5,['#fc6e90','#82cdb2','#f7be46'][k%3])}
- }}
- 
- if(dress){
+ SiaStyle.cake(c,style,box,oval)
+ }
+  if(dress){
  const skin='#ffcfaa',hair='#69373c'
  box(left,top,right-left,bottom-top,0,grad(0,top,0,bottom-top,'#ffcfdf','#fff6e6'))
  box(left,345,right-left,bottom-345,0,'#ffe6d6')
@@ -347,26 +344,10 @@ function decorate(){
  for(let s of [-1,1])oval(330+s*39,225,21,18,'#cda5fa')
  box(294,251,72,12,5,'#ffdd84')
  function gown(k,x,y){
- c.save();c.translate(x-330,y-276)
- let [a,b,trim]=[['#90efff','#346cdc','#ffe59a'],['#abed91','#149986','#ffbe54'],['#9cdbff','#3c67c3','#ffc252'],['#ffb8da','#e34491','#fff3d2']][k]
- let cloth=grad(272,219,98,142,a,b)
- if(k===2){
- path('M290 212L255 223L229 304L277 326L294 261L282 367Q330 381 378 367L366 261L383 326L431 304L405 223L370 212Z',cloth)
- for(let s of [-1,1]){icon('🌸',330+s*65,276,21);icon('🌸',330+s*22,330,17)}
- }else{
- for(let s of [-1,1])oval(330+s*45,227,23,22,a)
- let w=k===1?81:k===3?110:100
- path(`M286 216Q330 199 374 216L365 262 Q${330+w-6} 304 ${330+w} 348Q330 389 ${330-w} 348Q${330-w+6} 304 295 262Z`,cloth)
- path('M319 266Q305 312 286 354Q330 373 374 354Q355 312 341 266Z','#ffffff38')
- for(let s of [-1,1]){icon(k===3?'🌸':'✨',330+s*53,330,20);icon('✨',330+s*30,303,13)}
+ SiaStyle.gown(c,k,x,y)
  }
- if(k===1||k===2){path('M283 214L300 208L368 257L350 269Z',trim);path('M374 215L364 209L293 259L304 270Z','#fff4d9')}
- box(292,252,76,k===2?25:12,6,trim);oval(330,259,9,9,'#f66598')
- if(k===3){for(let s of [-1,1]){oval(330+s*28,380,22,12,'#ff83ae');icon('🎀',330+s*27,372,22)}}
- c.restore()
- }
- if(values[1])gown(Math.max(0,opts[1].indexOf(values[1])),pos[1][0],pos[1][1])
- for(let s of [-1,1])oval(330+s*78,153,15,18,skin)
+ if(values[1])gown(SiaStyle.looks.indexOf(values[1]),pos[1][0],pos[1][1])
+  for(let s of [-1,1])oval(330+s*78,153,15,18,skin)
  oval(330,142,81,73,grad(330,72,0,145,'#ffe7bd','#ffc39f'))
  path('M246 147C238 15 425 19 415 147 Q384 132 366 91 Q330 130 273 122L255 152Z',hair)
  path('M264 106Q286 58 352 77Q300 79 264 106','#a05c55')
@@ -388,10 +369,11 @@ function decorate(){
  function update(){
  if(cake){
  values=['','',''];for(let [i,v,x,y,size] of pieces){values[i]=v;pos[i]=[x,y,size]}
- set('cakePieces',pieces)
+ set('cakePieces',pieces);set('cakeStyle',style)
  }
  undo.disabled=!historyStack.length
  tray.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',cake?pieces.some(q=>q[1]===b.textContent):values[b.dataset.slot]===b.textContent))
+ if(dress&&$('#styleChoice'))$('#styleChoice').textContent='옷장 30벌'
  save();draw()
  }
  function apply(i,v,x,y,free=false){
@@ -425,7 +407,7 @@ function decorate(){
  if(!drag||drag.pid!==e.pointerId)return
  let d=drag
  if(!d.ghost&&Math.hypot(d.x-e.clientX,d.y-e.clientY)<(e.pointerType==='touch'?14:6))return
- if(!d.ghost){let ghost=document.createElement('div');ghost.className='fitGhost';ghost.textContent=d.v;document.body.append(ghost);d.ghost=ghost}
+ if(!d.ghost){let ghost=document.createElement('div');ghost.className='fitGhost';ghost.textContent=d.v;if(dress&&d.i===1){let thumb=document.createElement('canvas');thumb.width=260;thumb.height=205;thumb.style.width='128px';SiaStyle.gown(thumb.getContext('2d'),SiaStyle.looks.indexOf(d.v),130,82);ghost.replaceChildren(thumb)}document.body.append(ghost);d.ghost=ghost}
  d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px'
  stage.classList.toggle('over',inside(e))
  }
@@ -466,8 +448,8 @@ function decorate(){
  for(let b of line.children){b.dataset.slot=i;b.setAttribute('aria-label',labels[i]+' '+b.textContent);b.onpointerdown=e=>{lastTap=0;begin(e,i,b.textContent,false)};bind(b)}
  let lab=document.createElement('label');lab.textContent=labels[i];line.prepend(lab)
  })
- const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake||dress)remember();if(cake)pieces=[];values=['','',''];pos=original.map(v=>v.slice());update()}}
- const undo=button('되돌리기',()=>{if(historyStack.length){if(dress){[values,pos]=historyStack.pop()}else pieces=historyStack.pop();update()}})
+ const reset=tools.firstChild;reset.textContent='처음부터';reset.onclick=()=>{if(!busy){if(cake||dress)remember();if(cake){pieces=[];style=[0,0]}values=['','',''];pos=original.map(v=>v.slice());update()}}
+ const undo=button('되돌리기',()=>{if(historyStack.length){if(dress){[values,pos]=historyStack.pop()}else {[pieces,style]=historyStack.pop()}update()}})
  if(cake||dress)tools.replaceChild(undo,tools.children[1])
  const a=document.createElement('a');a.download=names[id]+'.png';a.textContent='그림 저장';a.onclick=()=>a.href=cv.toDataURL('image/png')
  tools.className='tools';tools.append(a,button('완성!',()=>(cake?pieces.length>0:values.every(Boolean))?win():nope(cake?'장식을 하나 올려 보세요':'줄마다 하나씩 골라요'),'hot'))
@@ -477,6 +459,12 @@ function decorate(){
  })
  function state(){fs.textContent=document.fullscreenElement?'화면 복귀':'전체 화면'}
  if(document.fullscreenEnabled){header.append(fs);fs.id='expand';state();document.addEventListener('fullscreenchange',state)}
+ if(dress||cake){
+ let choose=button(dress?'옷장 30벌':'모양 · 색',()=>dress?SiaStyle.closet(v=>apply(1,v),values[1]):SiaStyle.picker(style.slice(),v=>{remember();style=v;update()}),'gold')
+ choose.id='styleChoice'
+ choose.style.cssText='position:absolute;top:2%;right:2%;z-index:3;font-size:clamp(14px,2.3vmin,24px);padding:8px 13px;min-height:41px'
+ stage.append(choose)
+ }
  let ro=new ResizeObserver(refresh);ro.observe(stage);refresh();update()
  clean=()=>{cancel();ro.disconnect();document.removeEventListener('fullscreenchange',state)}
 }
@@ -1251,6 +1239,7 @@ function enterRoom(){
  const legacy=originalRoute===hash
  originalRoute=''
  if(n<0)return false
+ if(n===10||n===38||n===39){hard=Bloom.level(n);if(n===10&&typeof recent==='function')recent(n);siaCook(n);return true}
  if(n===2||n===4){
  hard=Bloom.level(n)
  if(typeof recent==='function')recent(n)

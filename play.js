@@ -46,7 +46,7 @@ function cottage(){
  const host=$('#village')
  let scene
  clean=()=>{scene?.destroy();document.removeEventListener('fullscreenchange',sync)}
- import('./town.js?v=house3').then(m=>{if(n===serial)scene=m.mount(host,play,false,true)}).catch(()=>{if(n===serial){host.innerHTML='<div class="big">🏡</div>';$('#townTip').textContent='아래에서 놀이를 골라요'}})
+ import('./town.js?v=plaza1').then(m=>{if(n===serial)scene=m.mount(host,play,false,true)}).catch(()=>{if(n===serial){host.innerHTML='<div class="big">🏡</div>';$('#townTip').textContent='아래에서 놀이를 골라요'}})
 }
 function town(){
  const neighbors=location.hash==='#neighbors' 
@@ -80,7 +80,7 @@ function town(){
  let r=row(ctl,['전체 마을',...ids.map(k=>names[k])],j=>{if(!j)return main();let k=ids[j-1];location.hash='town-'+k},'')
  r.firstChild.className='hot'
  }
- import('./town.js?v=house3').then(m=>{if(n!==serial)return;scene=m.mount(host,visit,neighbors);clean=()=>scene.destroy();main();if(backAtHouse&&!neighbors)scene.atHome()}).catch(()=>{if(n===serial){host.innerHTML=neighbors?'<div class="big">🚓 ✉️ 📚<br>🍎 ⛪</div>':'<div class="big">🏫 🏛️ 🚒<br>🏡 🥐 🏥</div>';main()}})
+ import('./town.js?v=plaza1').then(m=>{if(n!==serial)return;scene=m.mount(host,visit,neighbors);clean=()=>scene.destroy();main();if(backAtHouse&&!neighbors)scene.atHome()}).catch(()=>{if(n===serial){host.innerHTML=neighbors?'<div class="big">🚓 ✉️ 📚<br>🍎 ⛪</div>':'<div class="big">🏫 🏛️ 🚒<br>🏡 🥐 🏥</div>';main()}})
 }
 
 let backAtHouse=false
@@ -129,7 +129,7 @@ function render(){document.querySelector('.webSnap')?.remove();
  group.lastChild.append(button(pic+names[i]+(w.won[i]?'<b aria-label="완료">🏅</b>':''),()=>start(i),w.won[i]?'won':''))}
  $('#all').append(group)})
  }
- else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=festival').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
+ else{root.insertAdjacentHTML('beforeend','<section id="sky"><div id="tip">길을 누르면 걸어요 · 건물을 누르면 시작!</div></section>');let n=serial;import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount($('#sky'),zones[zone],names,start,zone)}).catch(()=>{if(n===serial){list=true;render()}})}
  root.insertAdjacentHTML('beforeend',`<div class="row" id="map"><button class="hot" onclick="list=!list;render()"><span>▦</span> ${list?'3D 동산':'전체 놀이 36'}</button><button onclick="shop()">${art(24,36)} 선물 상점</button><button onclick="start(3)">${art(20,36)} 내 공룡</button><button class="townBtn" onclick="location.hash='town'"><span>🏡</span>시아 마을</button><button class="bookLaunch" onclick="location.hash='book'"><span>📖</span>동화책</button><button class="albumOpen" onclick="location.hash='album'"><span>📷</span>앨범</button></div>`);parkExtras()
 }
 function panel(s,html=''){let g=$('#game');g.dataset.game=id;spokenHint=s;g.innerHTML=html;$('#say').textContent=s;say(s);return g}
@@ -623,7 +623,7 @@ function ride(){
  if(i===2){stop=!stop;b.textContent=stop?'계속 타기':'잠깐 멈춤';prize.hidden=stop}
  else{rate=i?1.45:.65;controls.children[0].classList.toggle('on',!i);controls.children[1].classList.toggle('on',!!i)}},'')
  controls.children[+hard].className='on'
- import('./map.js?v=festival').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
+ import('./map.js?v=plaza1').then(m=>{if(n===serial)clean=m.mount(host,[],names,start,0,{roller,speed:()=>stop?0:rate})}).catch(err=>{console.error(err.stack);if(n===serial){host.insertAdjacentHTML('afterbegin','<div class="flatRide">'+extraIcons[id-26]+'</div>');controls.remove()}})
 }
 function ice(){
  let flavors=['🍓','🍋','🍫','🫐','🥝'],colors=['#ff90a5','#ffdf58','#976854','#aba2fc','#91d670'],order=mix(flavors).slice(0,hard?5:3),stack=[]
@@ -944,7 +944,7 @@ async function explore(kind){
  }})
  for(let z=-20;z<=20;z+=2)if(!pool)box(land,sea?0x4cd6df:0xf5c37f,0,.005,z,5.5,.01,.05)
  if(sea)for(let z=-16;z<=16;z+=8){let arc=shape(land,'r',0x49bce9,0,0,z,3.5);arc.geometry=new T.TorusGeometry(1,.025,8,32,Math.PI)}
- function eyes(p,y,z,x=.29,r=.105){both(s=>{ball(p,ink,s*x,y,z,r,r*1.25,r);ball(p,white,s*x-.023,y+r*.52,z+r*.84,r*.32)})}
+ function eyes(p,y,z,x=.29,r=.105){both(s=>{ball(p,ink,s*x,y,z,r,r*1.25,r);ball(p,0x865339,s*x,y-.036,z+.051,r*.8,r*.82,r*.6);ball(p,ink,s*x,y,z+.08,r*.72);ball(p,white,s*x-.023,y+r*.48,z+.154,r*.36);ball(p,white,s*x+.023,y-r*.42,z+.15,r*.17)})}
  function animal(p,i){
  const c=[0xffbd3e,white,white,0x8ab3da,0xffcb49,0xbe7853][i],head=group(p,0,i===4?1.92:1.1,.18)
  ball(p,c,0,.68,-.25,.68,.59,.77)
@@ -956,6 +956,11 @@ async function explore(kind){
  })
  if(i===0)for(let j=0;j<10;j++)ball(head,0xd76529,.71*Math.sin(j*.628),.71*Math.cos(j*.628),-.12,.35)
  if(i===4)ball(p,c,0,1.33,0,.39,.76,.42)
+ both(s=>{ball(head,0xff9387,s*.43,-.124,.593,.108,.05,.039)
+ ball(p,c,s*.4,.38,-.65,.26,.36,.25)
+ if(i===4||i===0)for(let a=0;a<3;a++)ball(head,wood,s*(.46+a*.07),.37-a*.084,.443,.035)
+ if(i===1||i===5)ball(head,0xffb3b3,s*.53,.54,.191,.131,.12,.073)})
+ ball(p,i%2?0xf86693:0x429ee1,0,.665,.32,.5,.095,.27);ball(p,gold,0,.561,.61,.093)
  ball(head,c,0,0,0,.8,.73,.7);eyes(head,.09,i===2?.72:.65)
  if(i===3){for(let j=0;j<6;j++)ball(head,c,0,-.14-j*.12,.71+j*j*.013,.17)}
  else{ball(head,i===4?0xffda9d:0xffe6cc,0,-.22,.64,.36,.23,.19);ball(head,i===1?pink:ink,0,-.13,.82,.105,.076,.065)}
@@ -964,6 +969,7 @@ async function explore(kind){
  let c=[0xff742f,0xff598b,0x43ca84,0x568aff,0x808adc,gold][i]
  if(i===1){ball(p,c,0,.1,0,.74,.8,.74);for(let j=0;j<8;j++)ball(p,c,.65*Math.sin(j*.785),-.46,.65*Math.cos(j*.785),.19,.19,.34).rotation.y=j*.785;eyes(p,.12,.7);return}
  if(i===2){ball(p,0x148563,0,0,0,.79,.52,.89);ball(p,c,0,.04,.88,.43);eyes(p,.1,1.24,.19,.07);both(s=>{for(let z of [-.5,.42])ball(p,c,s*.77,-.12,z,.48,.12,.24)});return}
+ if(i===3||i===0){for(let j=-1;j<2;j++)ball(p,0xc3f8ff,j*.19,.61,-.18,.063);ball(p,c,0,.62,-.31,.098,.31,.22).rotation.x=-.54}
  let tall=i===4?.24:.66
  ball(p,c,0,0,0,i===4?1.34:.75,tall,1)
  if(i===0)for(let z of [-.42,.24])ball(p,white,0,0,z,.77*Math.sqrt(1-z*z),.68*Math.sqrt(1-z*z),.13)
@@ -979,13 +985,9 @@ async function explore(kind){
  targets.push({p,x,z,seen:false,side})
  }
  const avatar=group(scene),doll=group(avatar),legs=[]
- const hair=0x44293b,skin=0xffc798
- ball(doll,pink,0,.71,0,.36,.46,.31);ball(doll,hair,0,1.38,-.08,.56,.58,.54)
- ball(doll,skin,0,1.32,.12,.51,.49,.46);eyes(doll,1.31,.54,.19,.057)
- ball(doll,hair,0,1.65,.27,.48,.21,.28)
- both(s=>{ball(doll,hair,s*.53,1.42,-.13,.22,.34,.22);ball(doll,pink,s*.46,1.66,-.03,.115)
- ball(doll,skin,s*.38,.76,0,.1,.25,.12).rotation.z=s*.48;legs.push(ball(doll,white,s*.17,.24,0,.13,.24,.16))})
- if(pool){ring(doll,0xff728b,0,.68,0,.59);doll.position.y=-.48}
+ const stroll=siaDoll(doll,group,ball,pink)
+ avatar.scale.setScalar(.93)
+  if(pool){ring(doll,0xff728b,0,.68,0,.59);doll.position.y=-.48}
  const startPos=pool?12:11
  avatar.position.z=startPos
  const slides=[]
@@ -1125,7 +1127,7 @@ async function explore(kind){
  pos.x=clamp(pos.x+dx*step,width);pos.z=Math.max(pool?-9:-10,clamp(pos.z+dz*step,13))
  avatar.rotation.y=Math.atan2(dx,dz)
  }else dest=null
- legs.forEach((o,i)=>o.position.z=d>.025?.16*Math.sin(elapsed*14+i*Math.PI):0)
+ stroll(elapsed,d>.025,0,pool)
  pos.y=pool?.04*Math.sin(elapsed*3):0
  for(let a of targets)if(Math.hypot(pos.x-(pool?a.x:a.side*1.94),pos.z-a.z)<(pool?.97:1.03))collect(a)
  }
@@ -1147,6 +1149,61 @@ async function explore(kind){
  clean=()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);scene.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose()});mats.forEach(m=>m.dispose());gl.dispose();gl.forceContextLoss()}
 }
 
+function siaDoll(parent,group,orb,tint=0xfc528c){
+ const dark=0x462638,skin=0xffc598,cream=0xfff7ec,ink=0x26182f,yellow=0xffc239
+ const body=group(parent),head=group(body,0,1.53,.01),arms=[],feet=[],tails=[],eyes=[]
+ const oval=(p,c,x,y,z,a,b=a,d=a)=>orb(p,c,x,y,z,a,b,d)
+ oval(body,tint,0,.79,0,.345,.4,.264)
+ oval(body,tint,0,.585,0,.46,.18,.38)
+ for(let j=0;j<12;j++){let a=j*Math.PI/6;oval(body,j%2?cream:0xffcfdb,.36*Math.cos(a),.504,.288*Math.sin(a),.11,.072,.102)}
+ oval(body,cream,0,.94,.183,.245,.111,.1)
+ oval(body,yellow,0,.855,.285,.066)
+ oval(body,0x9b5ddd,0,.825,-.267,.27,.345,.146)
+ oval(body,yellow,0,.818,-.401,.075)
+ oval(head,dark,0,.035,-.09,.64,.624,.566)
+ oval(head,skin,0,-.046,.069,.586,.547,.522)
+ for(let s of [-1,1]){
+ oval(head,skin,s*.562,-.106,.076,.1,.141,.08)
+ oval(head,0xf38b84,s*.546,-.12,.125,.07,.084,.04)
+ let eye=group(head,s*.217,-.086,.552)
+ eyes.push(eye)
+ oval(eye,ink,0,0,0,.097,.135,.05)
+ oval(eye,0xa05b3f,0,-.044,.028,.082,.081,.035)
+ oval(eye,ink,0,0,.044,.065,.09,.027)
+ oval(eye,cream,-.028,.049,.066,.032)
+ oval(eye,cream,.035,-.056,.067,.013)
+ oval(head,0xff9182,s*.355,-.207,.431,.089,.043,.042).rotation.y=s*.5
+ oval(head,dark,s*.225,.115,.54,.102,.019,.022).rotation.z=-s*.12
+ let tail=group(head,s*.521,.22,-.15);tails.push(tail)
+ oval(tail,dark,s*.134,-.157,-.066,.204,.361,.228).rotation.z=s*.34
+ oval(tail,dark,s*.213,-.414,-.09,.161,.21,.16).rotation.z=-s*.4
+ for(let q of [-1,1])oval(tail,tint,q*.099,.089,.165,.128,.109,.085).rotation.z=q*.54
+ oval(tail,yellow,0,.09,.223,.066)
+ let arm=group(body,s*.295,.932,0);arms.push(arm)
+ oval(arm,cream,0,-.093,0,.142,.158,.134)
+ oval(arm,skin,0,-.26,.01,.083,.164,.092)
+ oval(arm,skin,0,-.396,.036,.098,.114,.103)
+ let leg=group(body,s*.18,.55,0);feet.push(leg)
+ oval(leg,skin,0,-.155,0,.102,.162,.104)
+ oval(leg,cream,0,-.345,0,.112,.135,.115)
+ oval(leg,tint,0,-.438,.045,.147,.106,.195)
+ oval(leg,cream,0,-.505,.052,.148,.043,.184)
+ oval(leg,yellow,0,-.381,.192,.04)
+ }
+ for(let j=-2;j<=2;j++)oval(head,dark,j*.201,.364-.024*j*j,.427-.043*j*j,.174,.245,.133).rotation.z=-.28+j*.08
+ oval(head,0x812c46,0,-.276,.553,.087,.051,.022)
+ oval(head,0xff7783,0,-.302,.571,.055,.021,.012)
+ oval(head,skin,0,-.159,.59,.038,.03,.026)
+ let stride=0
+ return (t,walk,reach=0,sit=false)=>{
+ stride+=((walk?1:0)-stride)*.27
+ let f=Math.sin(t*11)*stride
+ body.position.y=Math.abs(f)*.075+.014*Math.sin(t*3)
+ head.rotation.set(-.17+.04*Math.sin(2*t),.09*Math.sin(1.6*t),f*.05)
+ eyes.forEach(o=>o.scale.y=Math.max(.065,Math.min(1,Math.abs(t%3.45-1.5)*15)))
+ feet.forEach((o,i)=>{let s=i?1:-1;o.rotation.x=sit?-1.33:f*.66*s;arms[i].rotation.set(-f*.54*s-.8*reach,0,s*(.29+reach*.92));tails[i].rotation.z=s*(.035+.117*Math.abs(f)+.048*Math.sin(t*3))})
+ }}
+
 let originalRoute=''
 function enterRoom(){
  let hash=location.hash,key=hash.replace(/^#(?:(?:town|house|yeon)-)?/,'')
@@ -1155,7 +1212,7 @@ function enterRoom(){
  let n=k>=0?k+20:j>=0?j+36:/^(?:[0-9]|[12][0-9]|3[0-5])$/.test(key)?Number(key):-1
  const legacy=originalRoute===hash
  originalRoute=''
- if(n===26||n===27||n<0)return false
+ if(n<0)return false
  if(legacy){
  if(n===43){location.hash='album';return true}
  if(n>=20&&n<=25){legacyStudy(n);return true}

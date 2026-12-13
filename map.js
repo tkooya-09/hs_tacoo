@@ -88,23 +88,13 @@ const people=group(scene,0,.18,3.3),girl=group(people,0,0,0),pet=group(scene,-1,
 const skin='#ffd0aa',hair='#4d2941',pink='#ff447c',mint=['#2ec8a1','#b889ea','#ff964c'][(window.parkStore.get('pet',{}).egg||0)%3]
 if(!ride){shade(people,0,-.069,0,.55,.4);shade(pet,0,-.069,0,.42,.32)}
  if(!ride){people.scale.setScalar(1.12);pet.scale.setScalar(1.22)}
- let legs=[]
-for(let s of [-1,1]){
- let leg=group(girl,s*.17,.55,0);legs.push(leg)
- m(leg,'c',white,0,-.2,0,.105,.42,.105);m(leg,'s',pink,0,-.42,.065,.16,.13,.22)
- m(girl,'s',skin,s*.4,.8,0,.12,.26,.12).rotation.z=s*.44
- m(girl,'s',hair,s*.48,1.85,-.14,.24)
- m(girl,'s',gold,s*.42,2.02,0,.115)
- m(pet,'s',mint,s*.18,.19,0,.18,.19,.22)
-}
-m(girl,'c',pink,0,1,0,.29,.59,.29);m(girl,'r',pink,0,.84,0,.49,.78,.49)
-m(girl,'s',skin,0,1.57,0,.575,.54,.56);m(girl,'s',hair,0,1.69,-.085,.61,.58,.56)
-m(girl,'s',hair,0,1.94,.29,.53,.235,.248)
-m(pet,'s',mint,0,.52,0,.44,.46,.45);m(pet,'s',white,0,.48,.18,.35,.35,.32)
+ const waveGirl=siaDoll(girl,(p,x=0,y=0,z=0)=>group(p,x,y,z),(p,...args)=>m(p,'s',...args))
+ for(let s of [-1,1])m(pet,'s',mint,s*.18,.19,0,.18,.19,.22)
+ m(pet,'s',mint,0,.52,0,.44,.46,.45);m(pet,'s',white,0,.48,.18,.35,.35,.32)
 m(pet,'s',mint,0,1,.13,.5,.45,.5);m(pet,'s',mint,0,.91,.43,.42,.2,.3)
 for(let i=0;i<3;i++)m(pet,'r',gold,0,1.48-.12*i,.2-i*.26,.14,.29,.14)
 for(let s of [-1,1]){
- m(girl,'s',hair,s*.206,1.58,.53,.056,.083,.05);m(girl,'s','#ff8b94',s*.32,1.45,.453,.088,.045,.04)
+ m(pet,'s',white,s*.21-.015,1.136,.611,.019)
  m(pet,'s',hair,s*.21,1.105,.565,.056,.073,.048)
 }
 let walking=.31,walkTo=.31,rideTime=0,track,train,merry,horses=[]
@@ -156,7 +146,7 @@ function motion(dt){
  let a=walking,move=Math.abs(diff)>.02
  people.position.set(2.68*Math.sin(a),.18,2.68*Math.cos(a));people.rotation.y=a+(move?Math.sign(diff)*1.05:0)
  pet.position.set(2.51*Math.sin(a-.68),.18+(move?.15*Math.abs(Math.sin(a*10)):0),2.51*Math.cos(a-.68));pet.rotation.y=a-.68
- legs.forEach((l,i)=>l.rotation.x=move?Math.sin(a*10+i*Math.PI)*.64:0)
+ waveGirl(performance.now()/1000,move)
  }
 }
 let angle=0;motion(0)

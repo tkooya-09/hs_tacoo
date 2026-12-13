@@ -131,6 +131,9 @@ function bridge(x,col,id){
  function pane(g,x,y,z,w=.63,h=.68){
  box(g,white,x,y,z,w+.14,h+.14,.14);box(g,'#72bee2',x,y,z+.083,w,h,.08)
  box(g,white,x,y,z+.131,.05,h,.045);box(g,white,x,y+.07,z+.131,w,.054,.045)
+ box(g,'#d6f8ff',x-w*.21,y+h*.24,z+.13,w*.29,.046,.035).rotation.z=.61
+ for(let j=-1;j<=1;j++){let q=x+j*w*.36;ball(g,'#399d6c',q,y-h*.5,z+.25,.124,.1,.106);ball(g,j?pink:yellow,q,y-h*.5+.065,z+.314,.073)}
+ 
  box(g,'#ffebbd',x,y-h*.5-.07,z+.13,w+.24,.105,.24)}
  function roof(g,w,h,z,y,col){
  obj(g,'tri',white,0,y,0,w,h,z)
@@ -160,6 +163,14 @@ function bridge(x,col,id){
  box(g,['#ffc958','#ffe5b6','#ff9c73','#ffb8cc','#ffdb87','#eee5ff'][i],0,h/2+.05,0,4.04,h,2.54)
  box(g,col,0,.23,0,4.14,.33,2.62)
  if(i!==2)door(g,col)
+ for(let side of [-1,1]){
+ box(g,white,side*1.93,h*.51,1.28,.147,h-.15,.16)
+ for(let k=0;k<2;k++)box(g,white,side*2.03,h*.49,k*.95-.46,.11,.87,.74)
+ for(let k=0;k<2;k++){let a=k*.95-.46;box(g,'#59a4c4',side*2.1,h*.49,a,.094,.69,.58);box(g,white,side*2.156,h*.49,a,.05,.7,.05)}
+ if(i!==2){let x=side*.69;pole(g,ink,x,1.18,1.49,.027,.38,.027);ball(g,'#ffe080',x,1.36,1.51,.112,.144,.112);pole(g,col,x,1.5,1.5,.125,.06,.125)}
+ }
+ if(i===4||i===3){for(let j=-4;j<=4;j++){let c=j%2?white:col;box(g,c,j*.414,1.78,1.55,.425,.1,.67).rotation.x=.34;ball(g,c,j*.414,1.63,1.87,.21,.155,.097)}}
+ 
  if(i!==1&&i!==2)for(let s of [-1,1])pane(g,1.29*s,1.02,1.31,.78,.74)
  if(i===0){
  box(g,col,0,h+.07,0,4.43,.3,2.9)
@@ -208,15 +219,8 @@ function bridge(x,col,id){
  for(let parts of batches.values()){let o=new T.InstancedMesh(parts[0].geometry,parts[0].material,parts.length);parts.forEach((p,i)=>o.setMatrixAt(i,p.matrixWorld));scene.add(o)}
  scene.remove(fixed)
  const kid=group(0,.07,2.72,scene),feet=[]
- for(let s of [-1,1]){
- let f=group(.16*s,.51,0,kid);feet.push(f);pole(f,white,0,-.19,0,.094,.38,.094);ball(f,pink,0,-.39,.064,.14,.12,.21)
- ball(kid,'#ffcd9c',.36*s,.82,0,.1,.26,.1).rotation.z=.37*s
- ball(kid,wood,.435*s,1.74,-.08,.217)
- ball(kid,pink,.39*s,1.89,0,.129)}
- obj(kid,'k',pink,0,.87,0,.48,.95,.48);ball(kid,'#ffcf9c',0,1.43,0,.51,.51,.49);ball(kid,'#683837',0,1.55,-.054,.544,.542,.49)
- ball(kid,'#683837',0,1.77,.26,.51,.211,.29)
- for(let s of [-1,1])ball(kid,ink,.184*s,1.44,.453,.052,.072,.045)
- shade(kid,0,0,.49,.31,0)
+ const stepGirl=siaDoll(kid,(p,x=0,y=0,z=0)=>group(x,y,z,p),ball)
+  shade(kid,0,0,.49,.31,0)
  const duck=group(0,-.67,0,scene)
  ball(duck,yellow,0,.04,0,.45,.25,.28);ball(duck,yellow,.24,.31,0,.25)
  ball(duck,'#fb8030',.47,.29,0,.17,.06,.133);ball(duck,ink,.32,.37,.221,.04)
@@ -253,7 +257,7 @@ function bridge(x,col,id){
  phase+=dt*12;feet.forEach((leg,j)=>leg.rotation.x=Math.sin(phase+j*pi)*.55)
  if(d<=step+.001){queue.shift();if(!queue.length){kid.rotation.y=0;feet.forEach(f=>f.rotation.x=0)}}
  }
- if(inside?moving:!reduced||queue.length)render()
+ stepGirl(time,moving);if(inside?moving:!reduced||queue.length)render()
  }
  let ro=new ResizeObserver(()=>{w=el.clientWidth;h=el.clientHeight;renderer.setSize(w,h);render()});ro.observe(el)
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,angle,false]}

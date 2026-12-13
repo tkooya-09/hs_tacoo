@@ -384,6 +384,20 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 #pop{max-height:92dvh;overflow-y:auto}
 .pairHead:has(.advance){flex-wrap:wrap;height:auto}
 
+#root.toyroom #stage3{filter:none;overflow:hidden}
+#roomPad,#roomAct,#roomGems,#roomHint{position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;z-index:3}
+#roomPad{width:clamp(98px,17vmin,164px);aspect-ratio:1;left:2%;bottom:3%;border-radius:100%;background:#123c6970;box-shadow:inset 0 0 0 3px #ffffffa6,0 3px 7px #11285426;display:grid;place-items:center;color:white;cursor:grab}
+#roomPad span{position:absolute;font-size:clamp(15px,2.4vmin,23px);text-shadow:0 1px 3px #103565;pointer-events:none}
+#roomPad span:nth-child(1){top:4%}#roomPad span:nth-child(2){left:6%}#roomPad span:nth-child(3){right:6%}#roomPad span:nth-child(4){bottom:4%}
+#roomPad b{background:radial-gradient(circle at 35% 25%,white,#bbebff 65%,#75b8f2);box-shadow:0 4px #3677b6;aspect-ratio:1;width:43%;border:2px solid white;border-radius:50%}
+#stage3 #roomPad[hidden],#stage3 button[hidden]{display:none}
+#roomAct{bottom:4%;right:2%;background:#fff5d8;color:#743751}
+#roomAct.ready{background:#ffd73c;box-shadow:0 4px #ca7017}
+#roomGems{right:2%;top:2%;background:#193455ce;color:white;font-size:15px;min-height:35px;padding:6px 12px}
+#roomHint{pointer-events:none;bottom:4%;left:50%;transform:translateX(-50%);padding:7px 13px;color:white;background:#123456df;border-radius:28px;font-size:15px}
+#root.toyroom .trMsg{margin-bottom:5px}
+@media(max-width:590px),(max-height:490px){#roomPad{width:min(24vw,23dvh,104px)}#roomAct,#roomGems{font-size:12px;padding:6px 9px;min-height:34px}#roomHint{font-size:12px;width:42%}#root.toyroom footer button{padding:6px;font-size:13px}}
+
 #map .albumOpen{background:#ffd7e9;color:#943451;box-shadow:0 4px #df80aa}
 @media(max-width:700px){#root #map button{font-size:clamp(10px,2.75vw,16px);padding:4px 0;gap:1px;flex-direction:column;min-width:0}}
 @media(max-height:520px) and (orientation:landscape){#root #map{grid-template-columns:1fr;width:108px;gap:4px}#root #map button{min-height:30px;padding:2px;font-size:12px;flex-direction:row}#root #map button span,#root #map button i{font-size:17px;height:22px;width:22px}}
@@ -430,4 +444,4 @@ header h1{text-shadow:0 2px 0 white,0 4px 2px #4b83b8;letter-spacing:-.035em}
 #root.toyroom #picks3 button{font-weight:900}
 @media(max-width:560px){#root.toyroom #picks3 button{font-size:18px;padding:7px 8px}}
 </style><body><main id="root"></main><dialog id="pop"></dialog>
-<script src="shared.js"></script><script src="tales.js?v=story1"></script><script src="playroom.js?v=toy1"></script><script src="play.js?v=toy1"></script></body></html>
+<script src="shared.js"></script><script src="tales.js?v=story1"></script><script src="playroom.js?v=plaza1"></script><script src="play.js?v=plaza1"></script></body></html>
